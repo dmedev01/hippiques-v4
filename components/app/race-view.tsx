@@ -2,10 +2,13 @@
 
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { cn } from '@/lib/utils'
 import { getMeeting, type Race } from '@/lib/mock'
 import { BetBuilder } from './bet-builder'
 import { useHref, useRaceState, useStore } from './store'
-import { Countdown, RaceNumber, StateBlock, StatusBadge } from './ui'
+import { Countdown, Loadable, RaceNumber, Skeleton, StateBlock, StatusBadge } from './ui'
+import { ArrivalPanel, RunnerList, TipsPanel } from './race-tabs'
 
 export function Arrival({ race }: { race: Race }) {
   const { t } = useStore()
@@ -29,6 +32,7 @@ export function Arrival({ race }: { race: Race }) {
 export function Rapports({ race }: { race: Race }) {
   const { t, fmt, tenant } = useStore()
   const unit = tenant.stake.presets[0]
+  const { tx } = useStore()
   if (!race.rapports) return null
   return (
     <div>
@@ -51,11 +55,30 @@ export function Rapports({ race }: { race: Race }) {
   )
 }
 
+type Tab = 'runners' | 'tips' | 'perf' | 'arrival' | 'rapports'
+const TABS: Tab[] = ['runners', 'tips', 'perf', 'arrival', 'rapports']
+
+function RapportsPanel({ race }: { race: Race }) {
+  const { tx, t } = useStore()
+  if (!race.rapports) return <StateBlock kind="empty" title={t('res.rapports')} text={tx('rap.none')} />
+  return (
+    <div className="flex flex-col gap-4">
+      <Rapports race={race} />
+      <details className="rounded-xl border border-border bg-card p-3 text-sm">
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold">{tx('rap.formulas')}</summary>
+        <p className="mt-1 text-muted-foreground">{tx('rap.formulaText')}</p>
+      </details>
+    </div>
+  )
+}
+
 export function RaceView({ race }: { race: Race }) {
-  const { t, fmt, locale } = useStore()
+  const { t, tx, fmt, locale, user } = useStore()
   const href = useHref()
   const { status } = useRaceState(race.id)
   const meeting = getMeeting(race.meetingId)
+  const [tab, setTab] = useState<Tab>('runners')
+  const refs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
   const note = {
     suspended: t('race.suspendedNote'),
     closed: t('race.closedNote'),
@@ -64,8 +87,17 @@ export function RaceView({ race }: { race: Race }) {
     open: '',
   }[status]
 
+  function onKey(e: React.KeyboardEvent, i: number) {
+    const dir = (document.documentElement.dir === 'rtl' ? -1 : 1) * (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0)
+    if (!dir) return
+    e.preventDefault()
+    const next = TABS[(i + dir + TABS.length) % TABS.length]
+    setTab(next)
+    refs.current[next]?.focus()
+  }
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <Link href={href('/')} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary">
         <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
         {t('nav.programme')}
@@ -81,22 +113,55 @@ export function RaceView({ race }: { race: Race }) {
           {meeting?.venue} · {t('race.off', { time: race.time })} · {t(`race.${race.discipline}` as 'race.trot')} · {race.distance} m · {t('race.prize')} {fmt(race.prize * 1000)}
         </p>
       </header>
-      {status === 'open' ? (
-        <BetBuilder key={`${race.id}-${locale}`} race={race} />
-      ) : (
-        <>
-          <StateBlock kind={status === 'finished' ? 'empty' : 'suspended'} title={t(`status.${status}` as 'status.open')} text={note} />
-          {status === 'finished' && (
-            <div className="flex flex-col gap-6">
-              <div>
-                <h2 className="mb-2 font-bold">{t('race.arrival')}</h2>
-                <Arrival race={race} />
-              </div>
-              <Rapports race={race} />
+
+      <div role="tablist" aria-label={tx('tab.label')} className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 md:mx-0 md:px-0">
+        {TABS.map((id, i) => (
+          <button
+            key={id}
+            ref={(el) => {
+              refs.current[id] = el
+            }}
+            type="button"
+            role="tab"
+            id={`tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls={`panel-${id}`}
+            tabIndex={tab === id ? 0 : -1}
+            onClick={() => setTab(id)}
+            onKeyDown={(e) => onKey(e, i)}
+            className={cn('-mb-px min-h-12 shrink-0 border-b-2 px-4 text-sm font-semibold', tab === id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground')}
+          >
+            {tx(`tab.${id}` as 'tab.runners')}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0}>
+        <Loadable
+          resetKey={race.id}
+          skeleton={
+            <div className="flex flex-col gap-2">
+              {Array.from({ length: 6 }, (_, i) => (
+                <Skeleton key={i} className="h-16" />
+              ))}
             </div>
-          )}
-        </>
-      )}
+          }
+        >
+          {tab === 'runners' &&
+            (status === 'open' ? (
+              <BetBuilder key={`${race.id}-${locale}-${user ? 1 : 0}`} race={race} />
+            ) : (
+              <div className="flex flex-col gap-4">
+                <StateBlock kind={status === 'finished' ? 'empty' : 'suspended'} title={t(`status.${status}` as 'status.open')} text={note} />
+                <RunnerList race={race} />
+              </div>
+            ))}
+          {tab === 'tips' && <TipsPanel race={race} />}
+          {tab === 'perf' && <RunnerList race={race} detailed />}
+          {tab === 'arrival' && <ArrivalPanel race={race} status={status} />}
+          {tab === 'rapports' && <RapportsPanel race={race} />}
+        </Loadable>
+      </div>
     </div>
   )
 }

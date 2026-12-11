@@ -1,6 +1,6 @@
 import type { GameId } from './games'
 
-export type TenantId = 'neutral' | 'pmuc' | 'lonaci' | 'lonani' | 'sonal'
+export type TenantId = 'neutral' | 'pmuc' | 'lonaci' | 'lonani' | 'lonagui' | 'sonal'
 export type Locale = 'en' | 'fr' | 'ar'
 
 export interface Tenant {
@@ -19,6 +19,8 @@ export interface Tenant {
   features: { predictions: boolean; pools: boolean; promos: boolean }
   /** Hue of the provisional brand colour. Replace with logo-derived tokens once logos are supplied. */
   brandHue: number
+  /** Official logo, rendered untouched. */
+  logo: { src: string; w: number; h: number; onDark?: boolean } | null
   /** Facts below this line are prototype assumptions to confirm with each operator. */
   assumed: ('currency' | 'minAge' | 'games' | 'locale' | 'brand')[]
 }
@@ -40,6 +42,7 @@ export const TENANTS: Record<TenantId, Tenant> = {
     games: FULL,
     features: { predictions: true, pools: true, promos: true },
     brandHue: 160,
+    logo: null,
     assumed: [],
   },
   pmuc: {
@@ -55,7 +58,8 @@ export const TENANTS: Record<TenantId, Tenant> = {
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
     games: FULL,
     features: { predictions: true, pools: true, promos: true },
-    brandHue: 255,
+    brandHue: 5,
+    logo: { src: '/logos/pmuc.png', w: 217, h: 111 },
     assumed: ['currency', 'games', 'brand'],
   },
   lonaci: {
@@ -71,7 +75,8 @@ export const TENANTS: Record<TenantId, Tenant> = {
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
     games: FULL,
     features: { predictions: true, pools: true, promos: true },
-    brandHue: 45,
+    brandHue: 150,
+    logo: { src: '/logos/lonaci.png', w: 250, h: 167 },
     assumed: ['minAge', 'games', 'brand'],
   },
   lonani: {
@@ -87,7 +92,25 @@ export const TENANTS: Record<TenantId, Tenant> = {
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
     games: ['simple_gagnant', 'simple_place', 'couple_gagnant', 'couple_place', 'couple_ordre', 'tierce'],
     features: { predictions: true, pools: false, promos: true },
-    brandHue: 200,
+    brandHue: 150,
+    logo: { src: '/logos/lonani.png', w: 1080, h: 1080 },
+    assumed: ['currency', 'minAge', 'games', 'brand'],
+  },
+  lonagui: {
+    id: 'lonagui',
+    name: 'LONAGUI',
+    domains: [],
+    currency: 'GNF',
+    defaultLocale: 'fr',
+    minAge: 18,
+    jurisdiction: 'Guinea',
+    helpline: '+000 00 00 00 05',
+    startBalance: 25000,
+    stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
+    games: ['simple_gagnant', 'simple_place', 'couple_gagnant', 'couple_place', 'couple_ordre', 'tierce'],
+    features: { predictions: true, pools: false, promos: true },
+    brandHue: 145,
+    logo: { src: '/logos/lonagui.png', w: 424, h: 286 },
     assumed: ['currency', 'minAge', 'games', 'brand'],
   },
   sonal: {
@@ -103,7 +126,8 @@ export const TENANTS: Record<TenantId, Tenant> = {
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
     games: ['simple_gagnant', 'simple_place', 'couple_gagnant', 'couple_place', 'tierce', 'quarte'],
     features: { predictions: true, pools: true, promos: true },
-    brandHue: 15,
+    brandHue: 260,
+    logo: { src: '/logos/sonal.webp', w: 415, h: 150, onDark: true },
     assumed: ['currency', 'minAge', 'games', 'brand'],
   },
 }

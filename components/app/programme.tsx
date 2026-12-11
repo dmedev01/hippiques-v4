@@ -2,11 +2,14 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
+import { useState } from 'react'
+import { cn } from '@/lib/utils'
 import { MEETINGS, RACES, getRace } from '@/lib/mock'
 import { longDate } from '@/lib/format'
 import { useClock, useHref, useStore } from './store'
-import { Countdown, RaceNumber, StatusBadge } from './ui'
+import { Countdown, Loadable, RaceNumber, Skeleton, StateBlock, StatusBadge } from './ui'
+import { TicketCheck } from './ticket-check'
 
 function NextRace() {
   const sec = useClock()
@@ -32,16 +35,131 @@ function NextRace() {
   )
 }
 
-export function Programme({ compact }: { compact?: boolean }) {
-  const { t, locale } = useStore()
-  const href = useHref()
+function DateBar({ offset, setOffset }: { offset: number; setOffset: (n: number) => void }) {
+  const { tx, locale } = useStore()
+  const day = (n: number) => {
+    const d = new Date()
+    d.setDate(d.getDate() + n)
+    return d
+  }
+  const short = (n: number) => day(n).toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit' })
+  const iso = (n: number) => {
+    const d = day(n)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
+  const quick = [-1, 0, 1, 2, 3]
+  const label = (n: number) => (n === -1 ? tx('date.yesterday') : n === 0 ? tx('date.today') : n === 1 ? tx('date.tomorrow') : short(n).split(' ')[0])
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div role="group" aria-label={tx('date.pick')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+        {quick.map((n) => (
+          <button key={n} type="button" aria-pressed={offset === n} onClick={() => setOffset(n)} className={cn('flex min-h-14 min-w-20 shrink-0 flex-col items-center justify-center rounded-xl border px-3 text-sm', offset === n ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-muted')}>
+            <span className="text-xs font-semibold uppercase tracking-wide opacity-80">{label(n)}</span>
+            <span className="font-bold tabular-nums">{short(n).replace(/^\S+\s/, '')}</span>
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={() => setOffset(offset - 1)} aria-label={tx('date.prev')} className="flex size-11 items-center justify-center rounded-lg border border-border bg-card hover:bg-muted">
+          <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden />
+        </button>
+        <label className="relative flex min-h-11 flex-1 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold md:flex-none">
+          <CalendarDays className="size-4 text-primary" aria-hidden />
+          <span className="sr-only">{tx('date.pick')}</span>
+          <input
+            type="date"
+            value={iso(offset)}
+            onChange={(e) => {
+              if (!e.target.value) return
+              const diff = Math.round((new Date(e.target.value + 'T12:00:00').getTime() - new Date(iso(0) + 'T12:00:00').getTime()) / 86400000)
+              setOffset(diff)
+            }}
+            className="min-h-10 w-full bg-transparent tabular-nums"
+          />
+        </label>
+        <button type="button" onClick={() => setOffset(offset + 1)} aria-label={tx('date.next')} className="flex size-11 items-center justify-center rounded-lg border border-border bg-card hover:bg-muted">
+          <ChevronRight className="size-5 rtl:rotate-180" aria-hidden />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function MeetingBoard() {
+  const { t, tx } = useStore()
+  const sec = useClock()
+  const href = useHref()
+  const firstOpen = MEETINGS.find((m) => m.raceIds.some((id) => getRace(id)?.status === 'open')) ?? MEETINGS[0]
+  const [sel, setSel] = useState(firstOpen.id)
+  const m = MEETINGS.find((x) => x.id === sel) ?? MEETINGS[0]
+  void sec
+  return (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-xl font-bold">{tx('today.title')}</h2>
+      <div role="group" aria-label={tx('today.pickMeeting')} className="grid gap-2 sm:grid-cols-2">
+        {MEETINGS.map((x) => {
+          const open = x.raceIds.map((id) => getRace(id)!).filter((r) => r.status === 'open').sort((a, b) => a.inMin - b.inMin)[0]
+          return (
+            <button key={x.id} type="button" aria-pressed={sel === x.id} onClick={() => setSel(x.id)} className={cn('flex min-h-20 items-center gap-3 rounded-xl border p-3 text-start', sel === x.id ? 'border-primary bg-accent' : 'border-border bg-card hover:bg-muted')}>
+              <span className="flex h-10 min-w-11 items-center justify-center rounded-md bg-primary px-2 font-bold text-primary-foreground">{x.id}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-bold">
+                  {x.venue} <span className="font-medium text-muted-foreground">({x.country})</span>
+                </span>
+                <span className="block text-sm text-muted-foreground">{tx('today.races', { n: x.raceIds.length })} · {open ? tx('today.nextOff', { time: open.time }) : tx('today.allDone')}</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      <section aria-labelledby="meeting-title">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 id="meeting-title" className="text-lg font-bold">
+            {m.id} · {m.venue}
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            {t('prog.going')}: {m.going}
+          </p>
+        </div>
+        <ul className="grid gap-2 md:grid-cols-2">
+          {m.raceIds.map((id) => {
+            const r = getRace(id)!
+            return (
+              <li key={id}>
+                <Link href={href(`/course/${id}`)} className="flex min-h-20 items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:bg-muted">
+                  <RaceNumber race={r} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{r.name}</span>
+                    <span className="block text-sm text-muted-foreground">
+                      {r.time} · {t(`race.${r.discipline}` as 'race.trot')} · {r.distance} m · {r.runners.filter((x) => !x.nonRunner).length} {t('c.runners').toLowerCase()}
+                    </span>
+                  </span>
+                  <Countdown raceId={id} />
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    </div>
+  )
+}
+
+export function Programme({ compact }: { compact?: boolean }) {
+  const { t, tx, locale } = useStore()
+  const [offset, setOffset] = useState(0)
+  const dateLabel = (() => {
+    const d = new Date()
+    d.setDate(d.getDate() + offset)
+    return longDate(d, locale)
+  })()
+  return (
+    <div className="flex flex-col gap-6">
       {!compact && (
         <section className="relative isolate overflow-hidden rounded-2xl">
           <Image src="/images/hero-track.png" alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="-z-10 object-cover" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
-          <div className="flex min-h-72 flex-col justify-end gap-4 p-4 md:min-h-96 md:p-8">
+          <div className="flex min-h-64 flex-col justify-end gap-4 p-4 md:min-h-80 md:p-8">
             <div className="text-white">
               <p className="text-sm font-semibold opacity-90">{longDate(new Date(), locale)}</p>
               <h1 className="text-balance text-3xl font-extrabold md:text-5xl">{t('prog.title')}</h1>
@@ -52,40 +170,45 @@ export function Programme({ compact }: { compact?: boolean }) {
         </section>
       )}
       {compact && <h1 className="text-xl font-bold">{t('prog.title')}</h1>}
-      <p className="-mb-4 text-muted-foreground">{t('prog.hint')}</p>
-      {MEETINGS.map((m) => (
-        <section key={m.id} aria-labelledby={`m-${m.id}`}>
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id={`m-${m.id}`} className="text-xl font-bold">
-              {m.id} · {m.venue} <span className="text-base font-medium text-muted-foreground">({m.country})</span>
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {t('prog.going')}: {m.going}
-            </p>
+      <DateBar offset={offset} setOffset={setOffset} />
+      <Loadable
+        resetKey={`d${offset}`}
+        skeleton={
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-20" />
+            <Skeleton className="h-20" />
+            <Skeleton className="h-20" />
           </div>
-          <ul className="grid gap-2 md:grid-cols-2">
-            {m.raceIds.map((id) => {
-              const r = getRace(id)!
-              return (
-                <li key={id}>
-                  <Link href={href(`/course/${id}`)} className="flex min-h-20 items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:bg-muted">
-                    <RaceNumber race={r} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{r.name}</span>
-                      <span className="block text-sm text-muted-foreground">
-                        {r.time} · {t(`race.${r.discipline}` as 'race.trot')} · {r.distance} m · {r.runners.filter((x) => !x.nonRunner).length} {t('c.runners').toLowerCase()}
-                      </span>
-                    </span>
-                    <span className="flex flex-col items-end gap-1 text-sm">
-                      <Countdown raceId={id} />
-                    </span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      ))}
+        }
+      >
+        {offset === 0 ? (
+          <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+            <MeetingBoard />
+            {!compact && (
+              <aside aria-label={tx('tk.title')}>
+                <TicketCheck />
+              </aside>
+            )}
+          </div>
+        ) : (
+          <StateBlock
+            kind="empty"
+            title={offset < 0 ? tx('date.none', { d: dateLabel }) : tx('date.future', { d: dateLabel })}
+            text={offset < 0 ? tx('date.noneText') : tx('date.futureText')}
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <button type="button" onClick={() => setOffset(0)} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">
+                  {tx('date.backToday')}
+                </button>
+                <button type="button" onClick={() => setOffset(offset)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted">
+                  <RefreshCw className="size-4" aria-hidden />
+                  {tx('date.refresh')}
+                </button>
+              </div>
+            }
+          />
+        )}
+      </Loadable>
     </div>
   )
 }

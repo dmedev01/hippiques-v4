@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BookOpen, CalendarDays, Gift, Menu, Moon, ReceiptText, Sparkles, Sun, Trophy, User, WifiOff, X } from 'lucide-react'
@@ -29,6 +30,17 @@ function isActive(pathname: string, base: string, href: string) {
 
 export function Brand() {
   const { tenant } = useStore()
+  if (tenant.logo)
+    return (
+      <Image
+        src={tenant.logo.src}
+        width={tenant.logo.w}
+        height={tenant.logo.h}
+        alt={tenant.name}
+        priority
+        className={cn('h-11 w-auto max-w-40 object-contain', tenant.logo.onDark && 'rounded-md')}
+      />
+    )
   return (
     <span className="flex items-center gap-2">
       <span aria-hidden className="flex size-9 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground">
@@ -118,12 +130,13 @@ function AccountChip() {
 }
 
 function Header() {
+  const { tenant } = useStore()
   const nav = useNav()
   const pathname = usePathname()
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <Link href="/" aria-label="Home">
+        <Link href="/" aria-label={tenant.name}>
           <Brand />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -201,22 +214,67 @@ export function ResponsibleStrip() {
 }
 
 function Footer() {
-  const { t, tenant } = useStore()
+  const { t, tx, tenant } = useStore()
+  const cols: { title: string; links: { href: string; label: string }[] }[] = [
+    {
+      title: tx('ft.discover'),
+      links: [
+        { href: '/', label: tx('ft.races') },
+        { href: '/resultats', label: tx('ft.results') },
+        ...(tenant.features.predictions ? [{ href: '/pronostics', label: tx('ft.predictions') }] : []),
+        { href: '/ticket', label: tx('ft.verify') },
+      ],
+    },
+    {
+      title: tx('ft.help'),
+      links: [
+        { href: '/guide', label: tx('ft.howto') },
+        { href: '/legal/contact', label: tx('ft.contact') },
+        { href: '/legal/faq', label: tx('ft.faq') },
+      ],
+    },
+    {
+      title: tx('ft.info'),
+      links: [
+        { href: '/legal/about', label: tx('ft.about') },
+        { href: '/legal/limits', label: tx('ft.limits') },
+        { href: '/legal/terms', label: tx('ft.terms') },
+        { href: '/legal/privacy', label: tx('ft.privacy') },
+        { href: '/legal/responsible', label: tx('ft.rg') },
+      ],
+    },
+  ]
   return (
     <footer className="mt-12 border-t border-border bg-card pb-24 md:pb-8">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8">
+        <div className="grid gap-8 md:grid-cols-[1.2fr_repeat(3,1fr)]">
+          <div className="flex flex-col items-start gap-3">
+            <Brand />
+            <p className="max-w-xs text-sm text-muted-foreground">{t('c.simulated')}</p>
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              {tx('ft.powered')}
+              <Image src="/logos/flexbet.png" width={80} height={20} alt="Flexbet" className="h-5 w-auto dark:rounded dark:bg-white dark:px-1" />
+            </p>
+          </div>
+          {cols.map((c) => (
+            <nav key={c.title} aria-label={c.title}>
+              <h2 className="mb-1 text-sm font-bold">{c.title}</h2>
+              <ul>
+                {c.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
         <ResponsibleStrip />
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-          <p>{t('foot.licence', { j: tenant.jurisdiction })}</p>
-          <ul className="flex flex-wrap gap-x-5">
-            {(['foot.terms', 'foot.privacy', 'foot.rules'] as const).map((k) => (
-              <li key={k}>
-                <a href="#" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-                  {t(k)}
-                </a>
-              </li>
-            ))}
-          </ul>
+        <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+          <p>{tx('ft.operator', { name: tenant.name, j: tenant.jurisdiction })}</p>
+          <p>{tx('ft.copy', { name: tenant.name, age: tenant.minAge })}</p>
         </div>
       </div>
     </footer>
@@ -236,7 +294,7 @@ function OfflineBanner() {
 
 function ProtoPanel() {
   const ref = useRef<HTMLDialogElement>(null)
-  const { t, tenant, setTenantId, locale, setLocale, theme, setTheme, mode, setMode, offline, setOffline, forceError, setForceError } = useStore()
+  const { t, tx, tenant, setTenantId, locale, setLocale, theme, setTheme, mode, setMode, offline, setOffline, forceError, setForceError, net, setNet } = useStore()
   const sel = 'min-h-11 w-full rounded-lg border border-input bg-card px-3 text-sm'
   return (
     <>
@@ -306,6 +364,14 @@ function ProtoPanel() {
           <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
             <input type="checkbox" className="size-5 accent-[var(--primary)]" checked={forceError} onChange={(e) => setForceError(e.target.checked)} />
             {t('proto.error')}
+          </label>
+          <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+            <input type="checkbox" className="size-5 accent-[var(--primary)]" checked={net === 'slow'} onChange={(e) => setNet(e.target.checked ? 'slow' : 'normal')} />
+            {tx('proto.slow')}
+          </label>
+          <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+            <input type="checkbox" className="size-5 accent-[var(--primary)]" checked={net === 'timeout'} onChange={(e) => setNet(e.target.checked ? 'timeout' : 'normal')} />
+            {tx('proto.timeout')}
           </label>
         </div>
       </dialog>

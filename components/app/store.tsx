@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { DICTS, type Key } from '@/lib/i18n'
+import { XDICTS, type XKey } from '@/lib/i18n-extra'
 import { TENANTS, type Locale, type Tenant, type TenantId } from '@/lib/tenants'
 import type { GameId } from '@/lib/games'
 import { money } from '@/lib/format'
@@ -82,6 +83,9 @@ interface Store {
   setOffline: (v: boolean) => void
   forceError: boolean
   setForceError: (v: boolean) => void
+  net: 'normal' | 'slow' | 'timeout'
+  setNet: (v: 'normal' | 'slow' | 'timeout') => void
+  tx: (key: XKey, vars?: Record<string, string | number>) => string
   t: (key: Key, vars?: Record<string, string | number>) => string
   fmt: (amount: number) => string
   user: User | null
@@ -125,6 +129,7 @@ export function AppProvider({ children, initialMode = 'A' }: { children: React.R
   const [frame, setFrame] = useState(480)
   const [offline, setOffline] = useState(false)
   const [forceError, setForceError] = useState(false)
+  const [net, setNet] = useState<'normal' | 'slow' | 'timeout'>('normal')
   const tenant = TENANTS[tenantId]
 
   const [localUser, setLocalUser] = useState<User | null>(null)
@@ -181,6 +186,15 @@ export function AppProvider({ children, initialMode = 'A' }: { children: React.R
     [locale],
   )
 
+  const tx = useCallback<Store['tx']>(
+    (key, vars) => {
+      let s = XDICTS[locale][key] ?? XDICTS.en[key]
+      if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v))
+      return s
+    },
+    [locale],
+  )
+
   const fmt = useCallback((amount: number) => money(amount, tenant.currency, locale), [tenant.currency, locale])
 
   const emit = useCallback((type: string, payload: string) => {
@@ -210,6 +224,9 @@ export function AppProvider({ children, initialMode = 'A' }: { children: React.R
       setOffline,
       forceError,
       setForceError,
+      net,
+      setNet,
+      tx,
       t,
       fmt,
       user,
@@ -259,7 +276,7 @@ export function AppProvider({ children, initialMode = 'A' }: { children: React.R
       setExclusion,
       events,
     }),
-    [locale, theme, tenant, setTenantId, mode, frame, offline, forceError, t, fmt, user, balance, slip, slipOpen, placed, txs, depositLimit, exclusion, events, pushTx, emit],
+    [locale, theme, tenant, setTenantId, mode, frame, offline, forceError, net, tx, t, fmt, user, balance, slip, slipOpen, placed, txs, depositLimit, exclusion, events, pushTx, emit],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

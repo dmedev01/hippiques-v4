@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, CircleSlash, Clock, Inbox, Lock, WifiOff } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatCountdown } from '@/lib/format'
@@ -25,14 +26,69 @@ export function StatusBadge({ status }: { status: RaceStatus | 'closed' }) {
   )
 }
 
-export function Silk({ runner, size = 28 }: { runner: Runner; size?: number }) {
+export function Silk({ runner, size = 32 }: { runner: Runner; size?: number }) {
   const [a, b] = runner.silk
   return (
-    <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden className="shrink-0 rounded-md border border-border">
-      <rect width="28" height="28" fill={a} />
-      <path d="M0 0 L28 28 M28 0 L0 28" stroke={b} strokeWidth="5" opacity={0.0} />
-      <rect y="11" width="28" height="6" fill={b} />
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="shrink-0">
+      <path d="M11 4h10l1.5 2.5L28 11l-3 8-3-1.5V28H10V17.5L7 19l-3-8 5.5-4.5z" fill={a} stroke="currentColor" strokeOpacity="0.35" strokeWidth="1" />
+      <path d="M13.5 6.5L16 12l2.5-5.5" fill={b} />
+      <rect x="10" y="19" width="12" height="3.5" fill={b} />
+      <circle cx="16" cy="3.5" r="2.5" fill={b} stroke="currentColor" strokeOpacity="0.35" />
     </svg>
+  )
+}
+
+/** Game pictogram: one numbered disc per horse to find; outline = placed, filled = win, arrows = order matters. */
+export function GameIcon({ game, k, ordered, placed, size = 28 }: { game?: string; k: number; ordered: boolean; placed?: boolean; size?: number }) {
+  const w = k * 12 + 4
+  return (
+    <svg width={(size * w) / 16} height={size} viewBox={`0 0 ${w} 16`} aria-hidden data-game={game} className="shrink-0">
+      {Array.from({ length: k }, (_, i) => (
+        <g key={i}>
+          <circle cx={8 + i * 12} cy="8" r="5.5" fill={placed ? 'none' : 'currentColor'} stroke="currentColor" strokeWidth="1.5" />
+          <text x={8 + i * 12} y="10.6" textAnchor="middle" fontSize="7" fontWeight="700" fill={placed ? 'currentColor' : 'var(--card)'}>
+            {ordered ? i + 1 : ''}
+          </text>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div aria-hidden className={cn('animate-pulse rounded-lg bg-muted', className)} />
+}
+
+/** Simulates request latency so loading, slow-network, timeout and retry states can be reviewed. */
+export function Loadable({ resetKey, skeleton, children }: { resetKey: string; skeleton: React.ReactNode; children: React.ReactNode }) {
+  const { net, tx } = useStore()
+  const [phase, setPhase] = useState<'ready' | 'loading' | 'slow' | 'error'>('ready')
+  const [attempt, setAttempt] = useState(0)
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current && net === 'normal') {
+      first.current = false
+      return
+    }
+    first.current = false
+    setPhase('loading')
+    const timers: ReturnType<typeof setTimeout>[] = []
+    if (net === 'normal') timers.push(setTimeout(() => setPhase('ready'), 500))
+    if (net === 'slow') {
+      timers.push(setTimeout(() => setPhase('slow'), 1800))
+      timers.push(setTimeout(() => setPhase('ready'), 6000))
+    }
+    if (net === 'timeout') timers.push(setTimeout(() => setPhase('error'), 4000))
+    return () => timers.forEach(clearTimeout)
+  }, [resetKey, net, attempt])
+  if (phase === 'ready') return <>{children}</>
+  if (phase === 'error')
+    return <StateBlock kind="error" title={tx('ld.timeout')} text={tx('ld.timeoutText')} action={<button type="button" onClick={() => setAttempt((a) => a + 1)} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground">{tx('ld.retry')}</button>} />
+  return (
+    <div role="status" aria-busy="true" aria-label={tx('ld.loading')}>
+      {phase === 'slow' && <p className="mb-3 rounded-lg bg-warning/15 px-3 py-2 text-sm font-semibold text-warning">{tx('ld.slow')}</p>}
+      {skeleton}
+    </div>
   )
 }
 

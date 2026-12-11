@@ -6,7 +6,7 @@ import { GAMES, combinations, isOrdered, type GameId } from '@/lib/games'
 import type { Race } from '@/lib/mock'
 import { cn } from '@/lib/utils'
 import { useStore } from './store'
-import { Silk } from './ui'
+import { GameIcon, Silk } from './ui'
 
 export function BetBuilder({ race }: { race: Race }) {
   const { t, tenant, fmt, addTicket, setSlipOpen } = useStore()
@@ -76,7 +76,10 @@ export function BetBuilder({ race }: { race: Race }) {
                 onClick={() => pickGame(g)}
                 className={cn('min-h-11 rounded-full border px-4 text-sm font-semibold', g === game.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-muted')}
               >
-                {t(`game.${g}` as 'game.tierce')}
+                <span className="inline-flex items-center gap-2">
+                  <GameIcon game={g} k={GAMES[g].k} ordered={isOrdered(GAMES[g], false)} placed={g.includes('place')} size={18} />
+                  {t(`game.${g}` as 'game.tierce')}
+                </span>
               </button>
             ))}
           </div>
