@@ -1,0 +1,109 @@
+import type { GameId } from './games'
+
+export type TenantId = 'neutral' | 'pmuc' | 'lonaci' | 'lonani' | 'sonal'
+export type Locale = 'en' | 'fr' | 'ar'
+
+export interface Tenant {
+  id: TenantId
+  name: string
+  /** Public domains, for documentation only. */
+  domains: string[]
+  currency: string
+  defaultLocale: Locale
+  minAge: number
+  jurisdiction: string
+  helpline: string
+  startBalance: number
+  stake: { min: number; step: number; max: number; presets: number[] }
+  games: GameId[]
+  features: { predictions: boolean; pools: boolean; promos: boolean }
+  /** Hue of the provisional brand colour. Replace with logo-derived tokens once logos are supplied. */
+  brandHue: number
+  /** Facts below this line are prototype assumptions to confirm with each operator. */
+  assumed: ('currency' | 'minAge' | 'games' | 'locale' | 'brand')[]
+}
+
+const FULL: GameId[] = ['simple_gagnant', 'simple_place', 'couple_gagnant', 'couple_place', 'couple_ordre', 'tierce', 'quarte', 'quinte']
+
+export const TENANTS: Record<TenantId, Tenant> = {
+  neutral: {
+    id: 'neutral',
+    name: 'Hippique',
+    domains: [],
+    currency: 'XOF',
+    defaultLocale: 'fr',
+    minAge: 21,
+    jurisdiction: 'Default',
+    helpline: '+000 00 00 00 00',
+    startBalance: 25000,
+    stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
+    games: FULL,
+    features: { predictions: true, pools: true, promos: true },
+    brandHue: 160,
+    assumed: [],
+  },
+  pmuc: {
+    id: 'pmuc',
+    name: 'PMUC',
+    domains: ['pmuc.cm', 'betsporter.cm'],
+    currency: 'XAF',
+    defaultLocale: 'fr',
+    minAge: 21,
+    jurisdiction: 'Cameroon',
+    helpline: '+000 00 00 00 01',
+    startBalance: 25000,
+    stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
+    games: FULL,
+    features: { predictions: true, pools: true, promos: true },
+    brandHue: 255,
+    assumed: ['currency', 'games', 'brand'],
+  },
+  lonaci: {
+    id: 'lonaci',
+    name: 'LONACI',
+    domains: ['pmu.lonacionline.net'],
+    currency: 'XOF',
+    defaultLocale: 'fr',
+    minAge: 18,
+    jurisdiction: "Côte d'Ivoire",
+    helpline: '+000 00 00 00 02',
+    startBalance: 25000,
+    stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
+    games: FULL,
+    features: { predictions: true, pools: true, promos: true },
+    brandHue: 45,
+    assumed: ['minAge', 'games', 'brand'],
+  },
+  lonani: {
+    id: 'lonani',
+    name: 'LONANI',
+    domains: [],
+    currency: 'XOF',
+    defaultLocale: 'fr',
+    minAge: 18,
+    jurisdiction: 'Niger',
+    helpline: '+000 00 00 00 03',
+    startBalance: 25000,
+    stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
+    games: ['simple_gagnant', 'simple_place', 'couple_gagnant', 'couple_place', 'couple_ordre', 'tierce'],
+    features: { predictions: true, pools: false, promos: true },
+    brandHue: 200,
+    assumed: ['currency', 'minAge', 'games', 'brand'],
+  },
+  sonal: {
+    id: 'sonal',
+    name: 'SONAL',
+    domains: ['test.sonal.flexbet-software.com (staging)'],
+    currency: 'XOF',
+    defaultLocale: 'en',
+    minAge: 18,
+    jurisdiction: 'Staging',
+    helpline: '+000 00 00 00 04',
+    startBalance: 25000,
+    stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
+    games: ['simple_gagnant', 'simple_place', 'couple_gagnant', 'couple_place', 'tierce', 'quarte'],
+    features: { predictions: true, pools: true, promos: true },
+    brandHue: 15,
+    assumed: ['currency', 'minAge', 'games', 'brand'],
+  },
+}

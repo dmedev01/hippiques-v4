@@ -1,49 +1,29 @@
-import { Analytics } from '@vercel/analytics/next'
+import { Figtree, Noto_Sans_Arabic } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
+const latin = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-latin', display: 'swap' })
+const arabic = Noto_Sans_Arabic({ subsets: ['arabic'], variable: '--font-arabic', display: 'swap' })
+
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
+  title: { default: 'Hippique V4 | Horse racing programme, results and betting', template: '%s | Hippique V4' },
+  description:
+    'Mobile-first, white-label horse racing interface: daily programme, runners, results and rapports, predictions and simulated betting.',
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
+  width: 'device-width',
+  initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: 'black' },
+    { media: '(prefers-color-scheme: light)', color: '#fbfaf6' },
+    { media: '(prefers-color-scheme: dark)', color: '#16201c' },
   ],
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="antialiased">
-        {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
-      </body>
+    <html lang="fr" className={`${latin.variable} ${arabic.variable} bg-background`} suppressHydrationWarning>
+      <body className="min-h-dvh antialiased">{children}</body>
     </html>
   )
 }

@@ -1,0 +1,366 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { BookOpen, CalendarDays, Gift, Menu, Moon, ReceiptText, Sparkles, Sun, Trophy, User, WifiOff, X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { cn } from '@/lib/utils'
+import { TENANTS, type Locale, type TenantId } from '@/lib/tenants'
+import { useHref, useStore } from './store'
+import { SlipSheet } from './slip'
+import { StateBlock } from './ui'
+
+function useNav() {
+  const { t, tenant } = useStore()
+  const items = [
+    { href: '/', label: t('nav.programme'), Icon: CalendarDays, show: true },
+    { href: '/resultats', label: t('nav.results'), Icon: Trophy, show: true },
+    { href: '/pronostics', label: t('nav.predictions'), Icon: Sparkles, show: tenant.features.predictions },
+    { href: '/guide', label: t('nav.guides'), Icon: BookOpen, show: true },
+    { href: '/offres', label: t('nav.promos'), Icon: Gift, show: tenant.features.promos || tenant.features.pools },
+  ]
+  return items.filter((i) => i.show)
+}
+
+function isActive(pathname: string, base: string, href: string) {
+  const p = base ? pathname.replace(/^\/embed/, '') || '/' : pathname
+  return href === '/' ? p === '/' || p.startsWith('/course') : p.startsWith(href)
+}
+
+export function Brand() {
+  const { tenant } = useStore()
+  return (
+    <span className="flex items-center gap-2">
+      <span aria-hidden className="flex size-9 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground">
+        {tenant.name.slice(0, 1)}
+      </span>
+      <span className="text-lg font-extrabold tracking-tight">{tenant.name}</span>
+    </span>
+  )
+}
+
+function ThemeToggle() {
+  const { theme, setTheme, t } = useStore()
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+      className="flex size-11 items-center justify-center rounded-lg hover:bg-muted"
+      aria-label={`${t('c.theme')}: ${theme === 'dark' ? t('theme.light') : t('theme.dark')}`}
+    >
+      {theme === 'dark' ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
+    </button>
+  )
+}
+
+function LangSwitch({ compact }: { compact?: boolean }) {
+  const { locale, setLocale, t } = useStore()
+  const langs: { id: Locale; label: string; name: string }[] = [
+    { id: 'fr', label: 'FR', name: 'Français' },
+    { id: 'en', label: 'EN', name: 'English' },
+    { id: 'ar', label: 'ع', name: 'العربية' },
+  ]
+  return (
+    <div role="group" aria-label={t('c.language')} className={cn('inline-flex rounded-lg border border-border p-0.5', compact && 'text-sm')}>
+      {langs.map((l) => (
+        <button
+          key={l.id}
+          type="button"
+          lang={l.id}
+          aria-pressed={locale === l.id}
+          aria-label={l.name}
+          onClick={() => setLocale(l.id)}
+          className={cn('min-h-10 min-w-10 rounded-md px-2 text-sm font-semibold', locale === l.id ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}
+        >
+          {l.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function SlipButton({ floating }: { floating?: boolean }) {
+  const { slip, setSlipOpen, t, fmt } = useStore()
+  if (floating && slip.length === 0) return null
+  const total = slip.reduce((a, b) => a + b.cost, 0)
+  return (
+    <button
+      type="button"
+      onClick={() => setSlipOpen(true)}
+      className={cn(
+        'inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold px-3 text-sm font-bold text-background',
+        floating && 'fixed end-3 bottom-20 z-30 min-h-12 px-4 shadow-lg md:bottom-4',
+      )}
+    >
+      <ReceiptText className="size-5" aria-hidden />
+      {t('slip.view')}
+      <span className="rounded-full bg-background/90 px-2 text-foreground">{slip.length}</span>
+      {floating && <span className="tabular-nums">{fmt(total)}</span>}
+    </button>
+  )
+}
+
+function AccountChip() {
+  const { user, mode, balance, fmt, t } = useStore()
+  if (!user)
+    return (
+      <Link href="/compte" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">
+        {t('c.login')}
+      </Link>
+    )
+  return (
+    <Link href="/compte" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold">
+      <User className="size-4" aria-hidden />
+      <span className="sr-only">{t('c.balance')}</span>
+      <span className="tabular-nums">{mode === 'B' ? t('nav.account') : fmt(balance)}</span>
+    </Link>
+  )
+}
+
+function Header() {
+  const nav = useNav()
+  const pathname = usePathname()
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
+        <Link href="/" aria-label="Home">
+          <Brand />
+        </Link>
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {nav.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={isActive(pathname, '', n.href) ? 'page' : undefined}
+              className={cn('flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold', isActive(pathname, '', n.href) ? 'bg-accent text-accent-foreground' : 'hover:bg-muted')}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-1">
+          <div className="hidden lg:block">
+            <LangSwitch compact />
+          </div>
+          <ThemeToggle />
+          <div className="hidden sm:block">
+            <SlipButton />
+          </div>
+          <AccountChip />
+        </div>
+      </div>
+    </header>
+  )
+}
+
+function BottomNav() {
+  const nav = useNav()
+  const pathname = usePathname()
+  const { t } = useStore()
+  return (
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background md:hidden">
+      <ul className="mx-auto flex max-w-lg">
+        {nav.map((n) => {
+          const active = isActive(pathname, '', n.href)
+          return (
+            <li key={n.href} className="flex-1">
+              <Link href={n.href} aria-current={active ? 'page' : undefined} className={cn('flex min-h-16 flex-col items-center justify-center gap-1 text-[0.8125rem] font-semibold', active ? 'text-primary' : 'text-muted-foreground')}>
+                <n.Icon className="size-5" aria-hidden />
+                {n.label}
+              </Link>
+            </li>
+          )
+        })}
+        <li className="flex-1">
+          <Link href="/compte" aria-current={pathname.startsWith('/compte') ? 'page' : undefined} className={cn('flex min-h-16 flex-col items-center justify-center gap-1 text-[0.8125rem] font-semibold', pathname.startsWith('/compte') ? 'text-primary' : 'text-muted-foreground')}>
+            <User className="size-5" aria-hidden />
+            {t('nav.account')}
+          </Link>
+        </li>
+      </ul>
+    </nav>
+  )
+}
+
+export function ResponsibleStrip() {
+  const { t, tenant } = useStore()
+  return (
+    <section aria-labelledby="rg-title" className="rounded-xl border border-border bg-card p-4 text-sm">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="inline-flex size-9 items-center justify-center rounded-full bg-foreground text-xs font-extrabold text-background">{tenant.minAge}+</span>
+        <h2 id="rg-title" className="font-bold">
+          {t('rg.title')}
+        </h2>
+        <p className="text-muted-foreground">{t('rg.text')}</p>
+        <p className="font-semibold">
+          {t('rg.help')}: <span dir="ltr">{tenant.helpline}</span>
+        </p>
+      </div>
+    </section>
+  )
+}
+
+function Footer() {
+  const { t, tenant } = useStore()
+  return (
+    <footer className="mt-12 border-t border-border bg-card pb-24 md:pb-8">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8">
+        <ResponsibleStrip />
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+          <p>{t('foot.licence', { j: tenant.jurisdiction })}</p>
+          <ul className="flex flex-wrap gap-x-5">
+            {(['foot.terms', 'foot.privacy', 'foot.rules'] as const).map((k) => (
+              <li key={k}>
+                <a href="#" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                  {t(k)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+function OfflineBanner() {
+  const { offline, t } = useStore()
+  if (!offline) return null
+  return (
+    <div role="status" className="flex items-center justify-center gap-2 bg-warning/15 px-4 py-2 text-sm font-semibold text-warning">
+      <WifiOff className="size-4" aria-hidden />
+      {t('state.offlineTitle')}. {t('state.offlineText')}
+    </div>
+  )
+}
+
+function ProtoPanel() {
+  const ref = useRef<HTMLDialogElement>(null)
+  const { t, tenant, setTenantId, locale, setLocale, theme, setTheme, mode, setMode, offline, setOffline, forceError, setForceError } = useStore()
+  const sel = 'min-h-11 w-full rounded-lg border border-input bg-card px-3 text-sm'
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => ref.current?.showModal()}
+        className="fixed start-3 bottom-20 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold shadow-md md:bottom-4"
+      >
+        <Menu className="size-4" aria-hidden />
+        {t('proto.title')}
+      </button>
+      <dialog ref={ref} aria-labelledby="proto-title" className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-border bg-card p-0 text-card-foreground">
+        <div className="flex items-center justify-between border-b border-border p-4">
+          <h2 id="proto-title" className="font-bold">
+            {t('proto.title')}
+          </h2>
+          <button type="button" onClick={() => ref.current?.close()} aria-label={t('c.close')} className="flex size-11 items-center justify-center rounded-lg hover:bg-muted">
+            <X className="size-5" aria-hidden />
+          </button>
+        </div>
+        <div className="flex flex-col gap-4 p-4">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            {t('proto.tenant')}
+            <select className={sel} value={tenant.id} onChange={(e) => setTenantId(e.target.value as TenantId)}>
+              {Object.values(TENANTS).map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            {t('proto.lang')}
+            <select className={sel} value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+              <option value="ar">العربية (RTL)</option>
+            </select>
+          </label>
+          <fieldset className="flex flex-col gap-1.5 text-sm font-semibold">
+            <legend className="mb-1.5">{t('proto.theme')}</legend>
+            <div className="flex gap-2">
+              {(['light', 'dark'] as const).map((th) => (
+                <button key={th} type="button" aria-pressed={theme === th} onClick={() => setTheme(th)} className={cn('min-h-11 flex-1 rounded-lg border border-border', theme === th && 'bg-primary text-primary-foreground')}>
+                  {t(`theme.${th}`)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="flex flex-col gap-1.5 text-sm font-semibold">
+            <legend className="mb-1.5">{t('proto.mode')}</legend>
+            <div className="flex gap-2">
+              {(['A', 'B'] as const).map((m) => (
+                <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={cn('min-h-11 flex-1 rounded-lg border border-border', mode === m && 'bg-primary text-primary-foreground')}>
+                  {m === 'A' ? 'A: Standalone' : 'B: External account'}
+                </button>
+              ))}
+              <Link href="/modes" className="flex min-h-11 flex-1 items-center justify-center rounded-lg border border-border hover:bg-muted">
+                C: Headless
+              </Link>
+            </div>
+          </fieldset>
+          <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+            <input type="checkbox" className="size-5 accent-[var(--primary)]" checked={offline} onChange={(e) => setOffline(e.target.checked)} />
+            {t('proto.offline')}
+          </label>
+          <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+            <input type="checkbox" className="size-5 accent-[var(--primary)]" checked={forceError} onChange={(e) => setForceError(e.target.checked)} />
+            {t('proto.error')}
+          </label>
+        </div>
+      </dialog>
+    </>
+  )
+}
+
+export function SiteShell({ children }: { children: React.ReactNode }) {
+  const { t } = useStore()
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">
+        {t('skip')}
+      </a>
+      <p className="bg-foreground px-4 py-1.5 text-center text-xs font-medium text-background">{t('c.simulated')}</p>
+      <OfflineBanner />
+      <Header />
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:py-8">
+        {children}
+      </main>
+      <Footer />
+      <BottomNav />
+      <SlipButton floating />
+      <ProtoPanel />
+      <SlipSheet />
+    </div>
+  )
+}
+
+export function EmbedShell({ children }: { children: React.ReactNode }) {
+  const { offline, slip, setSlipOpen, t, fmt } = useStore()
+  const href = useHref()
+  const total = slip.reduce((a, b) => a + b.cost, 0)
+  return (
+    <div className="flex min-h-dvh flex-col">
+      {offline && (
+        <div className="p-3">
+          <StateBlock kind="offline" title={t('state.offlineTitle')} text={t('state.offlineText')} />
+        </div>
+      )}
+      <main id="main" className="w-full flex-1 px-3 py-4">
+        {children}
+      </main>
+      <p className="px-3 pb-3 text-center text-xs text-muted-foreground">{t('c.simulated')}</p>
+      {slip.length > 0 && (
+        <button type="button" onClick={() => setSlipOpen(true)} className="sticky bottom-0 flex min-h-14 w-full items-center justify-between bg-gold px-4 font-bold text-background">
+          <span className="inline-flex items-center gap-2">
+            <ReceiptText className="size-5" aria-hidden />
+            {t('slip.view')} ({slip.length})
+          </span>
+          <span className="tabular-nums">{fmt(total)}</span>
+        </button>
+      )}
+      <span hidden>{href('/')}</span>
+      <SlipSheet />
+    </div>
+  )
+}
