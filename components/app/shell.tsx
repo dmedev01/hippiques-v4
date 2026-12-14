@@ -397,10 +397,10 @@ function ProtoPanel() {
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="fixed start-3 bottom-20 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold shadow-md md:bottom-4"
+        aria-label={t('proto.title')}
+        className="fixed start-0 bottom-24 z-30 inline-flex size-11 items-center justify-center rounded-s-none rounded-e-full border border-s-0 border-border bg-card/90 shadow-md backdrop-blur md:bottom-6"
       >
-        <Menu className="size-4" aria-hidden />
-        {t('proto.title')}
+        <Menu className="size-5" aria-hidden />
       </button>
       <dialog ref={ref} aria-labelledby="proto-title" className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-border bg-card p-0 text-card-foreground">
         <div className="flex items-center justify-between border-b border-border p-4">
