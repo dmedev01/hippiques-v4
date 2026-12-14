@@ -99,7 +99,6 @@ function Sheet({ runner, race, onClose }: { runner: Runner; race: Race; onClose:
             <Field label={tx('det.runsHist')} />
           </dl>
         </section>
-        <p className="text-sm text-muted-foreground">{tx('det.naNote')}</p>
       </div>
     </dialog>
   )

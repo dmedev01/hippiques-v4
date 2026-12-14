@@ -75,7 +75,6 @@ export function TicketCheck({ id = 'tk' }: { id?: string }) {
           </div>
         )}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">{tx('tk.demo', { a: DEMO.won, b: DEMO.lost, c: DEMO.pending })}</p>
     </section>
   )
 }

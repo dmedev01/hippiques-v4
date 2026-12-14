@@ -223,7 +223,6 @@ export function BetBuilder({ race }: { race: Race }) {
           {need > 0 && <p className="text-sm text-muted-foreground">{t('bet.pickMore', { n: need })}</p>}
           {ordered && picks.length > game.k && <p className="text-sm font-semibold text-destructive">{t('bet.tooMany')}</p>}
           {overMax && <p className="text-sm font-semibold text-destructive">{t('bet.maxCost', { max: fmt(tenant.stake.max) })}</p>}
-          <p className="text-xs text-muted-foreground">{t('bet.noFees')}</p>
           <button
             type="button"
             disabled={!valid}

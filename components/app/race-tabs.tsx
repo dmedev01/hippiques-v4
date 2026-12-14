@@ -84,7 +84,6 @@ export function RunnerList({ race, detailed }: { race: Race; detailed?: boolean 
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">{tx('run.legend')}</p>
     </div>
   )
 }

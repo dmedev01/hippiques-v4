@@ -355,7 +355,6 @@ function Footer() {
         <div className="grid gap-8 md:grid-cols-[1.2fr_repeat(3,1fr)]">
           <div className="flex flex-col items-start gap-3">
             <Brand />
-            <p className="max-w-xs text-sm text-muted-foreground">{t('c.simulated')}</p>
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
               {tx('ft.powered')}
               <a
@@ -490,6 +489,17 @@ function ProtoPanel() {
             <input type="checkbox" className="size-5 accent-[var(--primary)]" checked={net === 'timeout'} onChange={(e) => setNet(e.target.checked ? 'timeout' : 'normal')} />
             {tx('proto.timeout')}
           </label>
+          <section aria-labelledby="proto-notes" className="flex flex-col gap-2 rounded-lg border border-border bg-muted p-3 text-sm">
+            <h3 id="proto-notes" className="font-semibold">Testing notes</h3>
+            <ul className="flex list-disc flex-col gap-1.5 ps-5 text-muted-foreground">
+              <li>{t('c.simulated')}.</li>
+              <li>Sign-up verification code: 123456.</li>
+              <li>Ticket check references: HV4-0001-WIN (winning), HV4-0002-LOS (not winning), HV4-0003-PND (pending). Tickets placed here are also recognised.</li>
+              <li>Fields shown as &quot;Not provided&quot; are not part of the sample data and are never estimated.</li>
+              <li>Past programmes are not archived; use Results for settled races. Form and results are fictional.</li>
+              <li>Licence details and jurisdiction are demo values to confirm with each operator.</li>
+            </ul>
+          </section>
         </div>
       </dialog>
     </>
@@ -504,7 +514,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">
         {t('skip')}
       </a>
-      <p className="bg-foreground px-4 py-1.5 text-center text-xs font-medium text-background">{t('c.simulated')}</p>
       <OfflineBanner />
       <Header onMenu={() => setMenu(true)} />
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:py-8">
@@ -534,7 +543,6 @@ export function EmbedShell({ children }: { children: React.ReactNode }) {
       <main id="main" className="w-full flex-1 px-3 py-4">
         {children}
       </main>
-      <p className="px-3 pb-3 text-center text-xs text-muted-foreground">{t('c.simulated')}</p>
       {slip.length > 0 && (
         <button type="button" onClick={() => setSlipOpen(true)} className="sticky bottom-0 flex min-h-14 w-full items-center justify-between bg-gold px-4 font-bold text-background">
           <span className="inline-flex items-center gap-2">

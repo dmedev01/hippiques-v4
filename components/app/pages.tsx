@@ -17,7 +17,7 @@ export function ResultsPage() {
   const done = RACES.filter((r) => r.status === 'finished')
   return (
     <>
-      <PageHeading title={t('res.title')} intro={t('res.intro')} />
+      <PageHeading title={t('res.title')} />
       {done.length === 0 ? (
         <StateBlock kind="empty" title={t('res.empty')} text={t('state.emptyTitle')} />
       ) : (
@@ -48,7 +48,7 @@ export function PredictionsPage() {
   const name = (race: (typeof RACES)[number], n: number) => race.runners.find((x) => x.n === n)?.name
   return (
     <>
-      <PageHeading title={t('pred.title')} intro={t('pred.intro')} />
+      <PageHeading title={t('pred.title')} />
       <ul className="grid gap-4 md:grid-cols-2">
         {upcoming.map((r) => (
           <li key={r.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
@@ -82,7 +82,7 @@ export function GuidePage() {
   const gameOf = useGame()
   return (
     <>
-      <PageHeading title={t('guide.title')} intro={t('guide.intro')} />
+      <PageHeading title={t('guide.title')} />
       <h2 className="mb-3 text-xl font-bold">{t('guide.types')}</h2>
       <ul className="grid gap-3 md:grid-cols-2">
         {tenant.games.map((g) => {
@@ -206,7 +206,6 @@ export function AccountPage() {
             <label className="flex flex-col gap-1.5 font-semibold">
               {t('acc.verify')}
               <input className={input} inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" />
-              <span className="text-sm font-normal text-muted-foreground">{t('acc.verifyHint')}</span>
             </label>
           ) : (
             <>
