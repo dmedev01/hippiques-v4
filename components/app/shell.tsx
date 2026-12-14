@@ -253,7 +253,15 @@ function Footer() {
             <p className="max-w-xs text-sm text-muted-foreground">{t('c.simulated')}</p>
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
               {tx('ft.powered')}
-              <Image src="/logos/flexbet.png" width={80} height={20} alt="Flexbet" className="h-5 w-auto dark:rounded dark:bg-white dark:px-1" />
+              <a
+                href="https://flexbet-software.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="FLEXBET (opens in a new tab)"
+                className="inline-flex min-h-11 items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <Image src="/logos/flexbet.png" width={80} height={20} alt="FLEXBET" className="h-5 w-auto dark:rounded dark:bg-white dark:px-1" />
+              </a>
             </p>
           </div>
           {cols.map((c) => (

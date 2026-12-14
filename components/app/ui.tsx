@@ -38,6 +38,26 @@ export function Silk({ runner, size = 32 }: { runner: Runner; size?: number }) {
   )
 }
 
+/** Operator game pills, optimised copies of the operator's media bucket. Couplé Ordre has no operator asset yet. */
+export const GAME_PILL: Partial<Record<string, { file: string; w: number; h: number }>> = {
+  simple_gagnant: { file: 'SG', w: 223, h: 88 },
+  simple_place: { file: 'SP', w: 223, h: 88 },
+  couple_gagnant: { file: 'CO', w: 223, h: 88 },
+  couple_place: { file: 'CPC3', w: 142, h: 65 },
+  tierce: { file: 'TRC3', w: 87, h: 39 },
+  quarte: { file: 'QRC3', w: 142, h: 65 },
+  quinte: { file: 'QNC3', w: 142, h: 65 },
+}
+
+export function GamePill({ game, height = 36 }: { game: string; height?: number }) {
+  const p = GAME_PILL[game]
+  if (!p) return null
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/games/${p.file}.webp`} alt="" width={Math.round((height * p.w) / p.h)} height={height} loading="lazy" decoding="async" className="shrink-0" style={{ height, width: 'auto' }} />
+  )
+}
+
 /** Game pictogram: one numbered disc per horse to find; outline = placed, filled = win, arrows = order matters. */
 export function GameIcon({ game, k, ordered, placed, size = 28 }: { game?: string; k: number; ordered: boolean; placed?: boolean; size?: number }) {
   const w = k * 12 + 4
