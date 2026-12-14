@@ -6,10 +6,11 @@ import { GAMES, combinations, isOrdered, type GameId } from '@/lib/games'
 import type { Race } from '@/lib/mock'
 import { cn } from '@/lib/utils'
 import { useStore } from './store'
-import { GAME_PILL, GameIcon, GamePill, Silk } from './ui'
+import { GameIcon, GamePill, Silk, useGame } from './ui'
 
 export function BetBuilder({ race }: { race: Race }) {
-  const { t, tenant, fmt, addTicket, setSlipOpen, locale } = useStore()
+  const { t, tenant, fmt, addTicket, setSlipOpen } = useStore()
+  const gameOf = useGame()
   const games = race.games.filter((g) => tenant.games.includes(g))
   const [gameId, setGameId] = useState<GameId>(games[0])
   const [picks, setPicks] = useState<number[]>([])
@@ -67,29 +68,32 @@ export function BetBuilder({ race }: { race: Race }) {
             {t('bet.step1')}
           </h2>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="step1">
-            {games.map((g) => (
-              <button
-                key={g}
-                type="button"
-                role="radio"
-                aria-checked={g === game.id}
-                onClick={() => pickGame(g)}
-                aria-label={t(`game.${g}` as 'game.tierce')}
-                className={cn(
-                  'flex min-h-11 items-center justify-center rounded-xl border-2 px-2 py-1 text-sm font-semibold',
-                  g === game.id ? 'border-primary bg-primary/10 ring-2 ring-primary/30' : 'border-border bg-card hover:bg-muted',
-                )}
-              >
-                {locale === 'fr' && GAME_PILL[g] ? (
-                  <GamePill game={g} height={36} />
-                ) : (
-                  <span className="inline-flex items-center gap-2 px-2">
-                    <GameIcon game={g} k={GAMES[g].k} ordered={isOrdered(GAMES[g], false)} placed={g.includes('place')} size={18} />
-                    {t(`game.${g}` as 'game.tierce')}
-                  </span>
-                )}
-              </button>
-            ))}
+            {games.map((g) => {
+              const p = gameOf(g)
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  role="radio"
+                  aria-checked={g === game.id}
+                  onClick={() => pickGame(g)}
+                  aria-label={p.name}
+                  className={cn(
+                    'flex min-h-11 items-center justify-center rounded-xl border-2 px-2 py-1 text-sm font-semibold',
+                    g === game.id ? 'border-primary bg-primary/10 ring-2 ring-primary/30' : 'border-border bg-card hover:bg-muted',
+                  )}
+                >
+                  {p.image ? (
+                    <GamePill image={p.image} height={36} />
+                  ) : (
+                    <span className="inline-flex items-center gap-2 px-2">
+                      <GameIcon game={g} k={GAMES[g].k} ordered={isOrdered(GAMES[g], false)} placed={g.includes('place')} size={18} />
+                      {p.name}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
           </div>
           <p className="mt-2 text-sm text-muted-foreground">{t(`gd.${game.id}` as 'gd.tierce')}</p>
           {game.ordered === 'both' && (

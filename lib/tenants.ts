@@ -1,4 +1,4 @@
-import type { GameId } from './games'
+import type { GameFamily, GameId } from './games'
 
 export type TenantId = 'neutral' | 'pmuc' | 'lonaci' | 'lonani' | 'lonagui' | 'sonal'
 export type Locale = 'en' | 'fr' | 'ar'
@@ -16,6 +16,8 @@ export interface Tenant {
   startBalance: number
   stake: { min: number; step: number; max: number; presets: number[] }
   games: GameId[]
+  /** Which game naming and artwork family this tenant uses. */
+  gameFamily: GameFamily
   features: { predictions: boolean; pools: boolean; promos: boolean }
   /** Hue of the provisional brand colour. Replace with logo-derived tokens once logos are supplied. */
   brandHue: number
@@ -40,6 +42,7 @@ export const TENANTS: Record<TenantId, Tenant> = {
     startBalance: 25000,
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
     games: FULL,
+    gameFamily: 'standard',
     features: { predictions: true, pools: true, promos: true },
     brandHue: 160,
     logo: null,
@@ -57,6 +60,7 @@ export const TENANTS: Record<TenantId, Tenant> = {
     startBalance: 25000,
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
     games: FULL,
+    gameFamily: 'win',
     features: { predictions: true, pools: true, promos: true },
     brandHue: 5,
     logo: { src: '/logos/pmuc.png', w: 217, h: 111 },
@@ -74,6 +78,7 @@ export const TENANTS: Record<TenantId, Tenant> = {
     startBalance: 25000,
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
     games: FULL,
+    gameFamily: 'standard',
     features: { predictions: true, pools: true, promos: true },
     brandHue: 150,
     logo: { src: '/logos/lonaci.png', w: 250, h: 167 },
@@ -91,6 +96,7 @@ export const TENANTS: Record<TenantId, Tenant> = {
     startBalance: 25000,
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
     games: ['simple_gagnant', 'simple_place', 'couple_gagnant', 'couple_place', 'couple_ordre', 'tierce'],
+    gameFamily: 'standard',
     features: { predictions: true, pools: false, promos: true },
     brandHue: 150,
     logo: { src: '/logos/lonani.png', w: 1080, h: 1080 },
@@ -108,6 +114,7 @@ export const TENANTS: Record<TenantId, Tenant> = {
     startBalance: 25000,
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
     games: ['simple_gagnant', 'simple_place', 'couple_gagnant', 'couple_place', 'couple_ordre', 'tierce'],
+    gameFamily: 'standard',
     features: { predictions: true, pools: false, promos: true },
     brandHue: 145,
     logo: { src: '/logos/lonagui.png', w: 424, h: 286 },
@@ -125,6 +132,7 @@ export const TENANTS: Record<TenantId, Tenant> = {
     startBalance: 25000,
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
     games: ['simple_gagnant', 'simple_place', 'couple_gagnant', 'couple_place', 'tierce', 'quarte'],
+    gameFamily: 'standard',
     features: { predictions: true, pools: true, promos: true },
     brandHue: 260,
     logo: { src: '/logos/sonal.webp', w: 415, h: 150, onDark: true },

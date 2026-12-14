@@ -8,6 +8,9 @@ export type GameId =
   | 'quarte'
   | 'quinte'
 
+/** Naming family a tenant uses: 'win' = Win 1/2/3/5 (PMUC), 'standard' = Quinté (QN) code family. */
+export type GameFamily = 'standard' | 'win'
+
 export interface GameDef {
   id: GameId
   /** number of horses that must be found */

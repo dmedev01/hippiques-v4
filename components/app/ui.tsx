@@ -1,11 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, CircleSlash, Clock, Inbox, Lock, WifiOff } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatCountdown } from '@/lib/format'
 import type { Race, RaceStatus, Runner } from '@/lib/mock'
+import type { GameId } from '@/lib/games'
+import { presentGame, type GameImage } from '@/lib/game-presentation'
+import { meetingCode } from '@/lib/meetings'
 import { useRaceState, useStore } from './store'
 
 export function StatusBadge({ status }: { status: RaceStatus | 'closed' }) {
@@ -38,23 +41,19 @@ export function Silk({ runner, size = 32 }: { runner: Runner; size?: number }) {
   )
 }
 
-/** Operator game pills, optimised copies of the operator's media bucket. Couplé Ordre has no operator asset yet. */
-export const GAME_PILL: Partial<Record<string, { file: string; w: number; h: number }>> = {
-  simple_gagnant: { file: 'SG', w: 223, h: 88 },
-  simple_place: { file: 'SP', w: 223, h: 88 },
-  couple_gagnant: { file: 'CO', w: 223, h: 88 },
-  couple_place: { file: 'CPC3', w: 142, h: 65 },
-  tierce: { file: 'TRC3', w: 87, h: 39 },
-  quarte: { file: 'QRC3', w: 142, h: 65 },
-  quinte: { file: 'QNC3', w: 142, h: 65 },
+/** Resolves a game's tenant-specific name and artwork for the current tenant and language. */
+export function useGame() {
+  const { tenant, locale, t } = useStore()
+  return useCallback(
+    (g: GameId) => presentGame(tenant.gameFamily, g, locale, t(`game.${g}` as 'game.tierce')),
+    [tenant.gameFamily, locale, t],
+  )
 }
 
-export function GamePill({ game, height = 36 }: { game: string; height?: number }) {
-  const p = GAME_PILL[game]
-  if (!p) return null
+export function GamePill({ image, height = 36 }: { image: GameImage; height?: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/games/${p.file}.webp`} alt="" width={Math.round((height * p.w) / p.h)} height={height} loading="lazy" decoding="async" className="shrink-0" style={{ height, width: 'auto' }} />
+    <img src={`/games/${image.file}.webp`} alt="" width={Math.round((height * image.w) / image.h)} height={height} loading="lazy" decoding="async" className="shrink-0" style={{ height, width: 'auto' }} />
   )
 }
 
@@ -122,6 +121,19 @@ export function Countdown({ raceId, className }: { raceId: string; className?: s
       <span className="sr-only">{t('race.startsIn')}</span>
       {formatCountdown(remaining)}
     </span>
+  )
+}
+
+/** Full venue name where there is room, operator shortcode (e.g. VIN) on narrow screens. */
+export function MeetingName({ venue, compact = false }: { venue: string; compact?: boolean }) {
+  if (!compact) return <>{venue}</>
+  return (
+    <>
+      <abbr title={venue} className="no-underline sm:hidden">
+        {meetingCode(venue)}
+      </abbr>
+      <span className="hidden sm:inline">{venue}</span>
+    </>
   )
 }
 

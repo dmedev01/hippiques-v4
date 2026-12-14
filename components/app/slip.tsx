@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { CheckCircle2, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { getRace } from '@/lib/mock'
+import { useGame } from './ui'
 import { useClock, useHref, useStore, type PlacedTicket, type Ticket } from './store'
 import { cn } from '@/lib/utils'
 
@@ -16,13 +17,14 @@ function ticketClosed(tk: Ticket, sec: number) {
 
 function TicketLine({ tk, closed, onRemove }: { tk: Ticket; closed: boolean; onRemove?: () => void }) {
   const { t, fmt } = useStore()
+  const gameOf = useGame()
   const race = getRace(tk.raceId)
   return (
     <li className={cn('rounded-xl border border-border p-3', closed && 'border-destructive/50')}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-bold">
-            {t(`game.${tk.game}` as 'game.tierce')}
+            {gameOf(tk.game).name}
             <span className="ms-2 font-normal text-muted-foreground">
               {tk.raceId} · {race?.name}
             </span>
@@ -52,6 +54,7 @@ export function SlipSheet() {
   const ref = useRef<HTMLDialogElement>(null)
   const sec = useClock()
   const href = useHref()
+  const gameOf = useGame()
   const { t, fmt, slip, slipOpen, setSlipOpen, removeTicket, clearSlip, confirmSlip, user, mode, balance, exclusion } = useStore()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
@@ -115,7 +118,7 @@ export function SlipSheet() {
                 <li key={p.id} className="rounded-xl border border-border p-3">
                   <p className="font-mono text-sm font-bold tracking-wide">{p.ref}</p>
                   <p className="text-sm">
-                    {t(`game.${p.game}` as 'game.tierce')} · {p.raceId} · {p.picks.join(p.ordered ? ' › ' : ' · ')}
+                    {gameOf(p.game).name} · {p.raceId} · {p.picks.join(p.ordered ? ' › ' : ' · ')}
                   </p>
                   <p className="text-sm font-semibold tabular-nums">{fmt(p.cost)}</p>
                 </li>

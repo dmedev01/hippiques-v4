@@ -1,0 +1,340 @@
+[
+  {
+    "text": "VINCENNES",
+    "code": "VIN"
+  },
+  {
+    "text": "PARIS-VINCENNES",
+    "code": "VIN"
+  },
+  {
+    "text": "SON PARDO",
+    "code": "SON"
+  },
+  {
+    "text": "SPA-SON PARDO",
+    "code": "SON"
+  },
+  {
+    "text": "DEAUVILLE",
+    "code": "DEA"
+  },
+  {
+    "text": "DEAUVILLE-LA TOUQUES",
+    "code": "DEA"
+  },
+  {
+    "text": "LA TOUQUES",
+    "code": "DEA"
+  },
+  {
+    "text": "PARISLONGCHAMP",
+    "code": "LON"
+  },
+  {
+    "text": "PARIS-LONGCHAMP",
+    "code": "LON"
+  },
+  {
+    "text": "LONGCHAMP",
+    "code": "LON"
+  },
+  {
+    "text": "CHANTILLY",
+    "code": "CHA"
+  },
+  {
+    "text": "SAINT-CLOUD",
+    "code": "SAI"
+  },
+  {
+    "text": "SAINT CLOUD",
+    "code": "SAI"
+  },
+  {
+    "text": "AUTEUIL",
+    "code": "AUT"
+  },
+  {
+    "text": "PARIS-AUTEUIL",
+    "code": "AUT"
+  },
+  {
+    "text": "CAGNES-SUR-MER",
+    "code": "CAG"
+  },
+  {
+    "text": "CAGNES SUR MER",
+    "code": "CAG"
+  },
+  {
+    "text": "CLAIREFONTAINE",
+    "code": "CLA"
+  },
+  {
+    "text": "DEAUVILLE-CLAIREFONTAINE",
+    "code": "CLA"
+  },
+  {
+    "text": "VICHY",
+    "code": "VIC"
+  },
+  {
+    "text": "VICHY BELLERIVE",
+    "code": "VIC"
+  },
+  {
+    "text": "CRAON",
+    "code": "CRA"
+  },
+  {
+    "text": "LYON-PARILLY",
+    "code": "LYO"
+  },
+  {
+    "text": "LYON PARILLY",
+    "code": "LYO"
+  },
+  {
+    "text": "PARILLY",
+    "code": "LYO"
+  },
+  {
+    "text": "MARSEILLE-BORELY",
+    "code": "BOR"
+  },
+  {
+    "text": "MARSEILLE BORELY",
+    "code": "BOR"
+  },
+  {
+    "text": "MARSEILLE-BORÉLY",
+    "code": "BOR"
+  },
+  {
+    "text": "COMPIEGNE",
+    "code": "COM"
+  },
+  {
+    "text": "COMPIÈGNE",
+    "code": "COM"
+  },
+  {
+    "text": "FONTAINEBLEAU",
+    "code": "FON"
+  },
+  {
+    "text": "BORDEAUX-LE BOUSCAT",
+    "code": "BOU"
+  },
+  {
+    "text": "BORDEAUX LE BOUSCAT",
+    "code": "BOU"
+  },
+  {
+    "text": "LE BOUSCAT",
+    "code": "BOU"
+  },
+  {
+    "text": "DIEPPE",
+    "code": "DIE"
+  },
+  {
+    "text": "STRASBOURG",
+    "code": "STR"
+  },
+  {
+    "text": "STRASBOURG-HOERDT",
+    "code": "STR"
+  },
+  {
+    "text": "STRASBOURG HOERDT",
+    "code": "STR"
+  },
+  {
+    "text": "PAU",
+    "code": "PAU"
+  },
+  {
+    "text": "TOULOUSE",
+    "code": "CEP"
+  },
+  {
+    "text": "TOULOUSE-LA CEPIERE",
+    "code": "CEP"
+  },
+  {
+    "text": "TOULOUSE LA CEPIERE",
+    "code": "CEP"
+  },
+  {
+    "text": "LA CEPIERE",
+    "code": "CEP"
+  },
+  {
+    "text": "LA CÉPIÈRE",
+    "code": "CEP"
+  },
+  {
+    "text": "ANGERS",
+    "code": "ANG"
+  },
+  {
+    "text": "ANGERS-ECOUFLANT",
+    "code": "ANG"
+  },
+  {
+    "text": "ANGERS-ÉCOUFLANT",
+    "code": "ANG"
+  },
+  {
+    "text": "LE LION D'ANGERS",
+    "code": "LLA"
+  },
+  {
+    "text": "LE LION-D'ANGERS",
+    "code": "LLA"
+  },
+  {
+    "text": "LE CROISE-LAROCHE",
+    "code": "CRO"
+  },
+  {
+    "text": "LE CROISÉ-LAROCHE",
+    "code": "CRO"
+  },
+  {
+    "text": "CROISE-LAROCHE",
+    "code": "CRO"
+  },
+  {
+    "text": "LA TESTE DE BUCH",
+    "code": "LAT"
+  },
+  {
+    "text": "LA TESTE-DE-BUCH",
+    "code": "LAT"
+  },
+  {
+    "text": "LA TESTE",
+    "code": "LAT"
+  },
+  {
+    "text": "LA TESTE BASSIN D'ARCACHON",
+    "code": "LAT"
+  },
+  {
+    "text": "PORNICHET",
+    "code": "PLB"
+  },
+  {
+    "text": "PORNICHET-LA BAULE",
+    "code": "PLB"
+  },
+  {
+    "text": "PORNICHET LA BAULE",
+    "code": "PLB"
+  },
+  {
+    "text": "SAINT-MALO",
+    "code": "S-M"
+  },
+  {
+    "text": "SAINT MALO",
+    "code": "S-M"
+  },	
+  { "text": "MOULINS", "code": "MOU" },
+  { "text": "SENONNES-POUANCE", "code": "SEN" },
+  { "text": "SENONNES-POUANCÉ", "code": "SEN" },
+  { "text": "SENONNES", "code": "SEN" },
+  { "text": "CHOLET", "code": "CHO" },
+  { "text": "ARGENTAN", "code": "ARG" },
+  {
+    "text": "COMPIEGNE",
+    "code": "COM"
+  },
+  {
+    "text": "COMPIÈGNE",
+    "code": "COM"
+  },
+  {
+    "text": "LAVAL",
+    "code": "LAV"
+  },
+   {
+    "text": "BORDEAUX-LE BOUSCAT",
+    "code": "BOU"
+  },
+  {
+    "text": "BORDEAUX LE BOUSCAT",
+    "code": "BOU"
+  },
+  {
+    "text": "LE BOUSCAT",
+    "code": "BOU"
+  },
+  
+  { "text": "ENGHIEN", "code": "ENG" },
+  { "text": "ENGHIEN-SOISY", "code": "ENG" },
+  { "text": "ENGHIEN SOISY", "code": "ENG" },
+
+  { "text": "PARIS LONGCHAMP", "code": "LON" },
+
+  { "text": "DEAUVILLE LA TOUQUES", "code": "DEA" },
+
+  { "text": "LYON-LA SOIE", "code": "VIL" },
+  { "text": "LYON LA SOIE", "code": "VIL" },
+
+  { "text": "CORDEMAIS", "code": "COR" },
+
+  { "text": "CHATEAUBRIANT", "code": "CHB" },
+  { "text": "CHÂTEAUBRIANT", "code": "CHB" },
+
+  { "text": "MONT-SAINT-MICHEL", "code": "MSM" },
+  { "text": "MONT SAINT MICHEL", "code": "MSM" },
+  { "text": "LE MONT-SAINT-MICHEL", "code": "MSM" },
+
+  { "text": "CABOURG", "code": "CAB" },
+
+  { "text": "CAEN", "code": "CAE" },
+
+  { "text": "AMIENS", "code": "AMI" },
+
+  { "text": "CROISÉ-LAROCHE", "code": "CRO" },
+
+  { "text": "REIMS", "code": "REI" },
+
+  { "text": "FEURS", "code": "FEU" },
+
+  { "text": "AGEN", "code": "AGE" },
+
+  { "text": "MAUQUENCHY", "code": "MQN" },
+  
+  { "text": "HYÈRES", "code": "HYE" },
+  
+  { "text": "HYERES", "code": "HYE" },
+  {
+    "text": "LES SABLES D OLONNE",
+    "code": "LSO"
+  },
+ 
+  {
+    "text": "LES SABLES-D'OLONNE",
+    "code": "LSO"
+  },
+  { "text": "GRAIGNES", "code": "GRA" },
+  { "text": "LE MANS", "code": "MAN" },
+  { "text": "NANTES", "code": "PET"},
+  { "text": "SAINT-GALMIER", "code": "GAL" },
+  { "text": "SAINT GALMIER", "code": "GAL" },
+  { "text": "RANDWICK", "code": "RDW" },
+  { "text": "HAPPY VALLEY", "code": "HPV" },
+  { "text": "SOUTHWELL", "code": "ZAD" },
+  { "text": "CHURCHILL DOWNS", "code": "CHD" },
+  { "text": "BELMONT PARK", "code": "BED" },
+  { "text": "MARSEILLE-VIVAUX", "code": "PON" },
+  { "text": "MARSEILLE VIVAUX", "code": "PON" },
+  { "text": "VIVAUX", "code": "PON" },
+  {"text": "LA ROCHELLE", "code": "LAR"}
+ 
+]

@@ -9,7 +9,7 @@ import { shortDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useHref, useStore } from './store'
 import { Arrival, Rapports } from './race-view'
-import { PageHeading, RaceNumber, StateBlock } from './ui'
+import { PageHeading, RaceNumber, StateBlock, useGame } from './ui'
 
 export function ResultsPage() {
   const { t } = useStore()
@@ -79,6 +79,7 @@ export function PredictionsPage() {
 
 export function GuidePage() {
   const { t, tenant } = useStore()
+  const gameOf = useGame()
   return (
     <>
       <PageHeading title={t('guide.title')} intro={t('guide.intro')} />
@@ -88,7 +89,7 @@ export function GuidePage() {
           const def = GAMES[g]
           return (
             <li key={g} className="rounded-2xl border border-border bg-card p-4">
-              <h3 className="font-bold">{t(`game.${g}` as 'game.tierce')}</h3>
+              <h3 className="font-bold">{gameOf(g).name}</h3>
               <p className="mt-1 text-muted-foreground">{t(`gd.${g}` as 'gd.tierce')}</p>
               <p className="mt-2 text-sm font-semibold">
                 {t('guide.pick', { k: def.k })} ·{' '}
@@ -151,6 +152,7 @@ export function PromosPage() {
 }
 
 export function AccountPage() {
+  const gameOf = useGame()
   const { t, tenant, user, mode, login, logout, balance, fmt, deposit, withdraw, placed, txs, depositLimit, setDepositLimit, exclusion, setExclusion, locale } = useStore()
   const [tab, setTab] = useState<'wallet' | 'tickets' | 'tx' | 'limits'>('wallet')
   const [view, setView] = useState<'login' | 'register' | 'forgot' | 'verify'>('login')
@@ -326,7 +328,7 @@ export function AccountPage() {
               <li key={p.id} className="rounded-xl border border-border bg-card p-3">
                 <p className="font-mono text-sm font-bold">{p.ref}</p>
                 <p className="text-sm">
-                  {t(`game.${p.game}` as 'game.tierce')} · {p.raceId} · {p.picks.join(p.ordered ? ' › ' : ' · ')}
+                  {gameOf(p.game).name} · {p.raceId} · {p.picks.join(p.ordered ? ' › ' : ' · ')}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {fmt(p.cost)} · {t('acc.pending')} · {shortDateTime(p.placedAt, locale)}

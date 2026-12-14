@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { getMeeting, type Race } from '@/lib/mock'
 import { BetBuilder } from './bet-builder'
 import { useHref, useRaceState, useStore } from './store'
-import { Countdown, Loadable, RaceNumber, Skeleton, StateBlock, StatusBadge } from './ui'
+import { Countdown, Loadable, MeetingName, RaceNumber, Skeleton, StateBlock, StatusBadge, useGame } from './ui'
 import { ArrivalPanel, RunnerList, TipsPanel } from './race-tabs'
 
 export function Arrival({ race }: { race: Race }) {
@@ -31,6 +31,7 @@ export function Arrival({ race }: { race: Race }) {
 
 export function Rapports({ race }: { race: Race }) {
   const { t, fmt, tenant } = useStore()
+  const gameOf = useGame()
   const unit = tenant.stake.presets[0]
   const { tx } = useStore()
   if (!race.rapports) return null
@@ -45,7 +46,7 @@ export function Rapports({ race }: { race: Race }) {
             const v = race.rapports?.[g]
             return (
               <li key={g} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-                <span className="font-semibold">{t(`game.${g}` as 'game.tierce')}</span>
+                <span className="font-semibold">{gameOf(g).name}</span>
                 <span className="tabular-nums">{v ? v.map((m) => fmt(Math.round(m * unit))).join(' · ') : t('res.noRapport')}</span>
               </li>
             )
@@ -110,7 +111,7 @@ export function RaceView({ race }: { race: Race }) {
         </div>
         <h1 className="mt-3 text-balance text-2xl font-bold md:text-3xl">{race.name}</h1>
         <p className="mt-1 text-muted-foreground">
-          {meeting?.venue} · {t('race.off', { time: race.time })} · {t(`race.${race.discipline}` as 'race.trot')} · {race.distance} m · {t('race.prize')} {fmt(race.prize * 1000)}
+          {meeting && <MeetingName venue={meeting.venue} compact />} · {t('race.off', { time: race.time })} · {t(`race.${race.discipline}` as 'race.trot')} · {race.distance} m · {t('race.prize')} {fmt(race.prize * 1000)}
         </p>
       </header>
 
