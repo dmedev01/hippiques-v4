@@ -29,53 +29,74 @@ export function StatusBadge({ status }: { status: RaceStatus | 'closed' }) {
   )
 }
 
-const JACKET = 'M10 8.5L16 11l6-2.5L28.5 12.5 26.5 24l-4.5-1.5V29H10v-6.5L5.5 24 3.5 12.5z'
-const SILK_PATTERNS = 8
+const OUTLINE = '#111'
+const TORSO = 'M64 96L92 82H128L156 96L168 130V246H52V130Z'
+const SLEEVE = 'M64 96L50 104Q24 140 6 192V214L34 234L56 218Q76 175 80 138L66 120Z'
+const CAP = 'M72 40Q72 6 110 6Q148 6 148 40Q110 48 72 40Z'
+const SILK_PATTERNS = 10
 
-function silkPattern(kind: number, a: string, b: string) {
+/** Torso, sleeve and cap treatments, modelled on registered racing colours (halves, hoops, stripes, sash, quarters, diamond, spots, cross-belts). */
+function silkLayers(kind: number, a: string, b: string) {
+  const hoops = (ys: number[], h: number) => ys.map((y) => <rect key={y} x="0" y={y} width="220" height={h} fill={b} />)
+  const capStripes = <><rect x="90" y="0" width="20" height="60" fill={b} /><rect x="128" y="0" width="30" height="60" fill={b} /></>
   switch (kind) {
-    case 0: // plain body, contrasting sleeves
-      return (<><rect x="0" y="0" width="10" height="32" fill={b} /><rect x="22" y="0" width="10" height="32" fill={b} /></>)
+    case 0: // plain body, contrasting sleeves and cap
+      return { torso: null, sleeve: <rect width="220" height="260" fill={b} />, sleeveBase: a, cap: <rect width="220" height="60" fill={b} />, capBase: a }
     case 1: // hoops
-      return (<>{[13, 18.5, 24].map((y) => <rect key={y} x="0" y={y} width="32" height="2.8" fill={b} />)}</>)
-    case 2: // vertical stripes
-      return (<>{[11, 15, 19].map((x) => <rect key={x} x={x} y="0" width="2" height="32" fill={b} />)}<rect x="0" y="0" width="10" height="32" fill={b} /><rect x="22" y="0" width="10" height="32" fill={b} /></>)
-    case 3: // diamonds
-      return (<>{[[16, 15], [16, 23], [10.5, 19], [21.5, 19]].map(([x, y]) => <path key={`${x}${y}`} d={`M${x} ${y - 3.2}l3.2 3.2-3.2 3.2-3.2-3.2z`} fill={b} />)}</>)
+      return { torso: hoops([112, 148, 184, 220], 18), sleeve: hoops([130, 160, 190, 220], 14), sleeveBase: a, cap: capStripes, capBase: a }
+    case 2: // vertical halves
+      return { torso: <rect x="110" y="0" width="110" height="260" fill={b} />, sleeve: <rect width="220" height="260" fill={b} />, sleeveBase: a, cap: <rect x="110" y="0" width="60" height="60" fill={b} />, capBase: a }
+    case 3: // horizontal halves (yoke over skirt)
+      return { torso: <rect x="0" y="170" width="220" height="90" fill={b} />, sleeve: null, sleeveBase: a, cap: capStripes, capBase: a }
     case 4: // sash
-      return <path d="M4 10L12 10 28 26 28 31 24 31 4 14z" fill={b} />
+      return { torso: <path d="M52 100L96 84L168 190V246L150 246L52 150Z" fill={b} />, sleeve: null, sleeveBase: a, cap: <rect width="220" height="60" fill={b} />, capBase: a }
     case 5: // spots
-      return (<>{[[13, 16], [19, 16], [16, 21], [12, 26], [20, 26], [6, 17], [26, 17]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.9" fill={b} />)}</>)
-    case 6: // vertical halves
-      return <rect x="16" y="0" width="16" height="32" fill={b} />
-    default: // chevrons
-      return (<>{[14, 20].map((y) => <path key={y} d={`M10 ${y}l6 4 6-4v3l-6 4-6-4z`} fill={b} />)}<rect x="0" y="0" width="10" height="32" fill={b} /><rect x="22" y="0" width="10" height="32" fill={b} /></>)
+      return { torso: <>{[[84, 130], [136, 130], [110, 164], [78, 198], [142, 198], [110, 230]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="13" fill={b} />)}</>, sleeve: null, sleeveBase: a, cap: <circle cx="110" cy="22" r="14" fill={b} />, capBase: a }
+    case 6: // vertical stripes
+      return { torso: <>{[66, 98, 130].map((x) => <rect key={x} x={x} y="0" width="16" height="260" fill={b} />)}<rect x="150" y="0" width="30" height="260" fill={b} /></>, sleeve: <rect width="220" height="260" fill={b} />, sleeveBase: a, cap: capStripes, capBase: a }
+    case 7: // diamond
+      return { torso: <path d="M110 118L158 176L110 234L62 176Z" fill={b} />, sleeve: <rect width="220" height="260" fill={b} />, sleeveBase: a, cap: <rect width="220" height="60" fill={b} />, capBase: a }
+    case 8: // quarters
+      return { torso: <><rect x="0" y="0" width="110" height="170" fill={b} /><rect x="110" y="170" width="110" height="90" fill={b} /></>, sleeve: null, sleeveBase: a, cap: <rect x="110" y="0" width="60" height="60" fill={b} />, capBase: a }
+    default: // cross-belts
+      return { torso: <><path d="M52 100L70 94L168 220V246H146L52 140Z" fill={b} /><path d="M168 100L150 94L52 220V246H74L168 140Z" fill={b} /></>, sleeve: null, sleeveBase: a, cap: capStripes, capBase: a }
   }
 }
 
-/** Jockey silk (casaque) and cap, patterned like real racing colours: hoops, stripes, diamonds, sash, spots, halves, chevrons. */
+/** Jockey silk (casaque) with cap, drawn like the registered racing colours shown by PMU: jacket, sleeves with cuffs, collar, buttons and segmented cap. */
 export function Silk({ runner, size = 32 }: { runner: Runner; size?: number }) {
   const [a, b] = runner.silk
   const id = useId()
   let h = 0
   for (const c of runner.name) h = (h * 31 + c.charCodeAt(0)) | 0
   const kind = Math.abs(h) % SILK_PATTERNS
-  const capColor = Math.abs(h >> 3) % 2 ? b : a
+  const { torso, sleeve, sleeveBase, cap, capBase } = silkLayers(kind, a, b)
+  const sleeveShape = (flip: boolean) => (
+    <g transform={flip ? 'translate(220 0) scale(-1 1)' : undefined}>
+      <path d={SLEEVE} fill={sleeveBase} />
+      {sleeve && <g clipPath={`url(#${id}s)`}>{sleeve}</g>}
+      <path d={SLEEVE} fill="none" stroke={OUTLINE} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M6 214L34 234" stroke={OUTLINE} strokeWidth="10" strokeLinecap="round" />
+    </g>
+  )
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="shrink-0">
+    <svg width={Math.round(size * 0.84)} height={size} viewBox="0 0 220 261" aria-hidden className="shrink-0">
       <defs>
-        <clipPath id={id}>
-          <path d={JACKET} />
-        </clipPath>
+        <clipPath id={`${id}t`}><path d={TORSO} /></clipPath>
+        <clipPath id={`${id}s`}><path d={SLEEVE} /></clipPath>
+        <clipPath id={`${id}c`}><path d={CAP} /></clipPath>
       </defs>
-      <g clipPath={`url(#${id})`}>
-        <rect width="32" height="32" fill={a} />
-        {silkPattern(kind, a, b)}
-      </g>
-      <path d={JACKET} fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1" strokeLinejoin="round" />
-      <path d="M13.5 8.8L16 12l2.5-3.2" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="0.9" />
-      <path d="M11.5 6.2C11.5 3 13.5 1.6 16 1.6s4.5 1.4 4.5 4.6z" fill={capColor} stroke="currentColor" strokeOpacity="0.4" strokeWidth="1" strokeLinejoin="round" />
-      <path d="M11 6.2h10.5v1.8H11z" fill="currentColor" fillOpacity="0.55" />
+      {sleeveShape(false)}
+      {sleeveShape(true)}
+      <path d={TORSO} fill={a} />
+      {torso && <g clipPath={`url(#${id}t)`}>{torso}</g>}
+      <path d={TORSO} fill="none" stroke={OUTLINE} strokeWidth="5" strokeLinejoin="round" />
+      {[120, 152, 184, 216].map((y) => <circle key={y} cx="110" cy={y} r="5" fill="#fff" />)}
+      <path d="M90 82L96 66H124L130 82L110 94Z" fill="#9a9a9a" stroke={OUTLINE} strokeWidth="5" strokeLinejoin="round" />
+      <path d={CAP} fill={capBase} />
+      <g clipPath={`url(#${id}c)`}>{cap}</g>
+      <path d={CAP} fill="none" stroke={OUTLINE} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M70 38Q110 54 150 38L152 48Q110 62 68 48Z" fill={OUTLINE} />
     </svg>
   )
 }

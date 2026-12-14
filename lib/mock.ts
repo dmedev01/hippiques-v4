@@ -54,9 +54,9 @@ const HORSES = [
 const JOCKEYS = ['A. Moreau', 'K. Diallo', 'S. Benali', 'J. Martin', 'L. Traoré', 'M. Haddad', 'P. Girard', 'Y. Koné', 'T. Lemaire', 'R. Camara']
 const TRAINERS = ['F. Durand', 'N. Sow', 'H. Mansouri', 'C. Petit', 'B. Ouattara', 'D. Leroy', 'E. Cissé', 'G. Roux']
 const SILKS: [string, string][] = [
-  ['#c0392b', '#f1c40f'], ['#1e5aa8', '#ffffff'], ['#1f7a4d', '#f4d03f'], ['#6c3483', '#ffffff'],
-  ['#111111', '#e67e22'], ['#ffffff', '#c0392b'], ['#0e7c86', '#f5b7b1'], ['#7d6608', '#ffffff'],
-  ['#2c3e50', '#e74c3c'], ['#e67e22', '#1e5aa8'], ['#884ea0', '#f7dc6f'], ['#117864', '#ffffff'],
+  ['#00008b', '#2e8b3b'], ['#c0161d', '#ffffff'], ['#f2c200', '#1a1a1a'], ['#ffffff', '#1d3f9c'],
+  ['#1a1a1a', '#e8731a'], ['#2e8b3b', '#f2c200'], ['#6a2a8a', '#ffffff'], ['#0e7c86', '#ffd1d1'],
+  ['#e8731a', '#00008b'], ['#ffffff', '#c0161d'], ['#00008b', '#f2c200'], ['#8b1a4a', '#f2f2f2'],
 ]
 
 function rng(seed: number) {

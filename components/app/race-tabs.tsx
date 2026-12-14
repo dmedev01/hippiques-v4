@@ -30,7 +30,7 @@ export function RunnerList({ race, detailed }: { race: Race; detailed?: boolean 
   const row = (r: Runner) => (
     <>
       <Num n={r.n} nr={r.nonRunner} />
-      <Silk runner={r} size={34} />
+      <Silk runner={r} size={42} />
     </>
   )
   return (
@@ -76,7 +76,7 @@ export function RunnerList({ race, detailed }: { race: Race; detailed?: boolean 
             {race.runners.map((r) => (
               <tr key={r.n} className={cn('border-t border-border', r.nonRunner && 'opacity-60')}>
                 <td className="p-3"><Num n={r.n} nr={r.nonRunner} /></td>
-                <td className="p-3"><Silk runner={r} size={34} /></td>
+                <td className="p-3"><Silk runner={r} size={42} /></td>
                 <th scope="row" className="p-3 text-start font-bold">
                   {r.name} {r.nonRunner && <span className="ms-1 text-xs font-semibold text-destructive">{tx('run.nr')}</span>}
                 </th>
@@ -110,7 +110,7 @@ export function TipsPanel({ race }: { race: Race }) {
           return (
             <li key={n} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
               <Num n={n} />
-              <Silk runner={r} size={32} />
+              <Silk runner={r} size={40} />
               <span className="font-semibold">{r.name}</span>
             </li>
           )
@@ -146,7 +146,7 @@ export function ArrivalPanel({ race, status }: { race: Race; status: string }) {
           <li key={n} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
             <span className="w-6 text-center text-lg font-extrabold text-gold">{i + 1}</span>
             <Num n={n} />
-            <Silk runner={r} size={34} />
+            <Silk runner={r} size={42} />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-bold">{r.name}</span>
               <span className="block truncate text-sm text-muted-foreground">{r.jockey}</span>
