@@ -67,10 +67,17 @@ function silkLayers(kind: number, a: string, b: string) {
 export function Silk({ runner, size = 32 }: { runner: Runner; size?: number }) {
   const [a, b] = runner.silk
   const id = useId()
+  const [imgFailed, setImgFailed] = useState(false)
   let h = 0
   for (const c of runner.name) h = (h * 31 + c.charCodeAt(0)) | 0
   const kind = Math.abs(h) % SILK_PATTERNS
   const { torso, sleeve, sleeveBase, cap, capBase } = silkLayers(kind, a, b)
+  if (runner.silkUrl && !imgFailed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={runner.silkUrl} alt="" width={Math.round(size * 0.84)} height={size} loading="lazy" onError={() => setImgFailed(true)} className="shrink-0 object-contain" style={{ width: Math.round(size * 0.84), height: size }} />
+    )
+  }
   const sleeveShape = (flip: boolean) => (
     <g transform={flip ? 'translate(220 0) scale(-1 1)' : undefined}>
       <path d={SLEEVE} fill={sleeveBase} />

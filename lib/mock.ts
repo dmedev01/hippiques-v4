@@ -14,6 +14,8 @@ export interface Runner {
   wins: number
   runs: number
   silk: [string, string]
+  /** official silk image (PMU racing data); the drawn silk is the fallback */
+  silkUrl?: string
   nonRunner?: boolean
 }
 
@@ -86,6 +88,7 @@ function makeRunners(seed: number, count: number, nonRunners: number[] = []): Ru
       wins: Math.floor(r() * (runs / 3)),
       runs,
       silk: SILKS[(i + seed) % SILKS.length],
+      silkUrl: `https://assets.racingdata.pmu.fr/silks/20261213/ARG/${(seed % 5) + 1}/20261213-ARG-${(seed % 5) + 1}-${i + 1}.png`,
       nonRunner: nonRunners.includes(i + 1),
     }
   })
