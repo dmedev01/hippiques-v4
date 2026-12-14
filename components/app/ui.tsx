@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, CircleSlash, Clock, Inbox, Lock, WifiOff } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatCountdown } from '@/lib/format'
@@ -29,14 +29,53 @@ export function StatusBadge({ status }: { status: RaceStatus | 'closed' }) {
   )
 }
 
+const JACKET = 'M10 8.5L16 11l6-2.5L28.5 12.5 26.5 24l-4.5-1.5V29H10v-6.5L5.5 24 3.5 12.5z'
+const SILK_PATTERNS = 8
+
+function silkPattern(kind: number, a: string, b: string) {
+  switch (kind) {
+    case 0: // plain body, contrasting sleeves
+      return (<><rect x="0" y="0" width="10" height="32" fill={b} /><rect x="22" y="0" width="10" height="32" fill={b} /></>)
+    case 1: // hoops
+      return (<>{[13, 18.5, 24].map((y) => <rect key={y} x="0" y={y} width="32" height="2.8" fill={b} />)}</>)
+    case 2: // vertical stripes
+      return (<>{[11, 15, 19].map((x) => <rect key={x} x={x} y="0" width="2" height="32" fill={b} />)}<rect x="0" y="0" width="10" height="32" fill={b} /><rect x="22" y="0" width="10" height="32" fill={b} /></>)
+    case 3: // diamonds
+      return (<>{[[16, 15], [16, 23], [10.5, 19], [21.5, 19]].map(([x, y]) => <path key={`${x}${y}`} d={`M${x} ${y - 3.2}l3.2 3.2-3.2 3.2-3.2-3.2z`} fill={b} />)}</>)
+    case 4: // sash
+      return <path d="M4 10L12 10 28 26 28 31 24 31 4 14z" fill={b} />
+    case 5: // spots
+      return (<>{[[13, 16], [19, 16], [16, 21], [12, 26], [20, 26], [6, 17], [26, 17]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.9" fill={b} />)}</>)
+    case 6: // vertical halves
+      return <rect x="16" y="0" width="16" height="32" fill={b} />
+    default: // chevrons
+      return (<>{[14, 20].map((y) => <path key={y} d={`M10 ${y}l6 4 6-4v3l-6 4-6-4z`} fill={b} />)}<rect x="0" y="0" width="10" height="32" fill={b} /><rect x="22" y="0" width="10" height="32" fill={b} /></>)
+  }
+}
+
+/** Jockey silk (casaque) and cap, patterned like real racing colours: hoops, stripes, diamonds, sash, spots, halves, chevrons. */
 export function Silk({ runner, size = 32 }: { runner: Runner; size?: number }) {
   const [a, b] = runner.silk
+  const id = useId()
+  let h = 0
+  for (const c of runner.name) h = (h * 31 + c.charCodeAt(0)) | 0
+  const kind = Math.abs(h) % SILK_PATTERNS
+  const capColor = Math.abs(h >> 3) % 2 ? b : a
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="shrink-0">
-      <path d="M11 4h10l1.5 2.5L28 11l-3 8-3-1.5V28H10V17.5L7 19l-3-8 5.5-4.5z" fill={a} stroke="currentColor" strokeOpacity="0.35" strokeWidth="1" />
-      <path d="M13.5 6.5L16 12l2.5-5.5" fill={b} />
-      <rect x="10" y="19" width="12" height="3.5" fill={b} />
-      <circle cx="16" cy="3.5" r="2.5" fill={b} stroke="currentColor" strokeOpacity="0.35" />
+      <defs>
+        <clipPath id={id}>
+          <path d={JACKET} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${id})`}>
+        <rect width="32" height="32" fill={a} />
+        {silkPattern(kind, a, b)}
+      </g>
+      <path d={JACKET} fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1" strokeLinejoin="round" />
+      <path d="M13.5 8.8L16 12l2.5-3.2" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="0.9" />
+      <path d="M11.5 6.2C11.5 3 13.5 1.6 16 1.6s4.5 1.4 4.5 4.6z" fill={capColor} stroke="currentColor" strokeOpacity="0.4" strokeWidth="1" strokeLinejoin="round" />
+      <path d="M11 6.2h10.5v1.8H11z" fill="currentColor" fillOpacity="0.55" />
     </svg>
   )
 }
