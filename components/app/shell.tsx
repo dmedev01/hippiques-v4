@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ArrowUp, BookOpen, CalendarDays, Gift, Menu, Moon, ReceiptText, Sparkles, Sun, Trophy, User, WifiOff, X, Ellipsis, ShieldCheck, ScanLine } from 'lucide-react'
+import { ArrowUp, BookOpen, CalendarDays, Gift, Menu, Moon, ReceiptText, SlidersHorizontal, Sparkles, Sun, Trophy, User, WifiOff, X, Ellipsis, ShieldCheck, ScanLine } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { TENANTS, type Locale, type TenantId } from '@/lib/tenants'
@@ -400,7 +400,7 @@ function ProtoPanel() {
         aria-label={t('proto.title')}
         className="fixed start-0 bottom-24 z-30 inline-flex size-11 items-center justify-center rounded-s-none rounded-e-full border border-s-0 border-border bg-card/90 shadow-md backdrop-blur md:bottom-6"
       >
-        <Menu className="size-5" aria-hidden />
+        <SlidersHorizontal className="size-5" aria-hidden />
       </button>
       <dialog ref={ref} aria-labelledby="proto-title" className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-border bg-card p-0 text-card-foreground">
         <div className="flex items-center justify-between border-b border-border p-4">
