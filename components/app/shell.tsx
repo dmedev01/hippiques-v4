@@ -3,8 +3,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BookOpen, CalendarDays, Gift, Menu, Moon, ReceiptText, Sparkles, Sun, Trophy, User, WifiOff, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { ArrowUp, BookOpen, CalendarDays, Gift, Menu, Moon, ReceiptText, Sparkles, Sun, Trophy, User, WifiOff, X, Ellipsis, ShieldCheck, ScanLine } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { TENANTS, type Locale, type TenantId } from '@/lib/tenants'
 import { useHref, useStore } from './store'
@@ -17,11 +17,14 @@ function useNav() {
     { href: '/', label: t('nav.programme'), Icon: CalendarDays, show: true },
     { href: '/resultats', label: t('nav.results'), Icon: Trophy, show: true },
     { href: '/pronostics', label: t('nav.predictions'), Icon: Sparkles, show: tenant.features.predictions },
-    { href: '/guide', label: t('nav.guides'), Icon: BookOpen, show: true },
-    { href: '/offres', label: t('nav.promos'), Icon: Gift, show: tenant.features.promos || tenant.features.pools },
+    { href: '/guide', label: t('nav.guides'), Icon: BookOpen, show: true, secondary: true },
+    { href: '/offres', label: t('nav.promos'), Icon: Gift, show: tenant.features.promos || tenant.features.pools, secondary: true },
   ]
-  return items.filter((i) => i.show)
+  return items.filter((i) => i.show) as { href: string; label: string; Icon: typeof Gift; show: boolean; secondary?: boolean }[]
 }
+
+/** Inline header items before the rest collapse into the More menu. */
+const MAX_INLINE = 5
 
 function isActive(pathname: string, base: string, href: string) {
   const p = base ? pathname.replace(/^\/embed/, '') || '/' : pathname
@@ -129,8 +132,73 @@ function AccountChip() {
   )
 }
 
-function Header() {
-  const { tenant } = useStore()
+function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const nav = useNav()
+  const pathname = usePathname()
+  const { t, tx, tenant } = useStore()
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) d.showModal()
+    if (!open && d.open) d.close()
+  }, [open])
+  useEffect(onClose, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+  const link = 'flex min-h-12 items-center gap-3 rounded-lg px-3 text-base font-semibold hover:bg-muted'
+  return (
+    <dialog
+      ref={ref}
+      aria-label={tx('nav.menu')}
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && onClose()}
+      className="drawer fixed inset-y-0 start-0 m-0 h-dvh max-h-dvh w-[min(88vw,22rem)] overflow-y-auto border-e border-border bg-card p-0 text-card-foreground"
+    >
+      <div className="flex items-center justify-between border-b border-border p-3">
+        <Brand />
+        <button type="button" onClick={onClose} aria-label={t('c.close')} className="flex size-11 items-center justify-center rounded-lg hover:bg-muted">
+          <X className="size-5" aria-hidden />
+        </button>
+      </div>
+      <nav aria-label={tx('nav.menu')} className="flex flex-col gap-1 p-3">
+        {nav.map((n) => (
+          <Link key={n.href} href={n.href} aria-current={isActive(pathname, '', n.href) ? 'page' : undefined} className={cn(link, isActive(pathname, '', n.href) && 'bg-accent text-accent-foreground')}>
+            <n.Icon className="size-5" aria-hidden />
+            {n.label}
+          </Link>
+        ))}
+        <Link href="/ticket" aria-current={pathname.startsWith('/ticket') ? 'page' : undefined} className={cn(link, pathname.startsWith('/ticket') && 'bg-accent text-accent-foreground')}>
+          <ScanLine className="size-5" aria-hidden />
+          {tx('nav.verify')}
+        </Link>
+      </nav>
+      <nav aria-label={tx('nav.secondary')} className="border-t border-border p-3">
+        <h2 className="px-3 pb-1 text-sm font-bold text-muted-foreground">{tx('nav.secondary')}</h2>
+        {[
+          ['/legal/faq', tx('ft.faq')],
+          ['/legal/contact', tx('ft.contact')],
+          ['/legal/responsible', tx('ft.rg')],
+          ['/legal/terms', tx('ft.terms')],
+          ['/legal/privacy', tx('ft.privacy')],
+        ].map(([href, label]) => (
+          <Link key={href} href={href} className="flex min-h-11 items-center px-3 text-sm hover:underline">
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="flex flex-col gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <h2 className="px-1 text-sm font-bold text-muted-foreground">{tx('nav.preferences')}</h2>
+        <LangSwitch />
+        <p className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
+          <ShieldCheck className="size-4 shrink-0" aria-hidden />
+          {tenant.minAge}+ · {t('rg.help')}: <span dir="ltr">{tenant.helpline}</span>
+        </p>
+      </div>
+    </dialog>
+  )
+}
+
+function Header({ onMenu }: { onMenu: () => void }) {
+  const { tenant, tx } = useStore()
   const nav = useNav()
   const pathname = usePathname()
   return (
@@ -139,8 +207,8 @@ function Header() {
         <Link href="/" aria-label={tenant.name}>
           <Brand />
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-          {nav.map((n) => (
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {nav.slice(0, MAX_INLINE).map((n) => (
             <Link
               key={n.href}
               href={n.href}
@@ -150,8 +218,17 @@ function Header() {
               {n.label}
             </Link>
           ))}
+          {nav.length > MAX_INLINE && (
+            <button type="button" onClick={onMenu} className="flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-semibold hover:bg-muted">
+              <Ellipsis className="size-4" aria-hidden />
+              {tx('nav.more')}
+            </button>
+          )}
         </nav>
         <div className="flex items-center gap-1">
+          <button type="button" onClick={onMenu} aria-label={tx('nav.menu')} className="hidden size-11 items-center justify-center rounded-lg hover:bg-muted md:flex lg:hidden">
+            <Menu className="size-5" aria-hidden />
+          </button>
           <div className="hidden lg:block">
             <LangSwitch compact />
           </div>
@@ -166,29 +243,36 @@ function Header() {
   )
 }
 
-function BottomNav() {
-  const nav = useNav()
+function BottomNav({ onMenu }: { onMenu: () => void }) {
+  const nav = useNav().filter((n) => !n.secondary)
   const pathname = usePathname()
-  const { t } = useStore()
+  const { t, tx } = useStore()
+  const cell = (active: boolean) => cn('flex min-h-16 w-full flex-col items-center justify-center gap-1 px-0 text-xs font-semibold leading-tight', active ? 'text-primary' : 'text-muted-foreground')
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background md:hidden">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="mx-auto flex max-w-lg">
         {nav.map((n) => {
           const active = isActive(pathname, '', n.href)
           return (
-            <li key={n.href} className="flex-1">
-              <Link href={n.href} aria-current={active ? 'page' : undefined} className={cn('flex min-h-16 flex-col items-center justify-center gap-1 text-[0.8125rem] font-semibold', active ? 'text-primary' : 'text-muted-foreground')}>
+            <li key={n.href} className="min-w-0 flex-1">
+              <Link href={n.href} aria-current={active ? 'page' : undefined} className={cell(active)}>
                 <n.Icon className="size-5" aria-hidden />
-                {n.label}
+                <span className="max-w-full">{n.label}</span>
               </Link>
             </li>
           )
         })}
-        <li className="flex-1">
-          <Link href="/compte" aria-current={pathname.startsWith('/compte') ? 'page' : undefined} className={cn('flex min-h-16 flex-col items-center justify-center gap-1 text-[0.8125rem] font-semibold', pathname.startsWith('/compte') ? 'text-primary' : 'text-muted-foreground')}>
+        <li className="min-w-0 flex-1">
+          <Link href="/compte" aria-current={pathname.startsWith('/compte') ? 'page' : undefined} className={cell(pathname.startsWith('/compte'))}>
             <User className="size-5" aria-hidden />
-            {t('nav.account')}
+            <span className="max-w-full">{t('nav.account')}</span>
           </Link>
+        </li>
+        <li className="min-w-0 flex-1">
+          <button type="button" onClick={onMenu} className={cell(false)}>
+            <Ellipsis className="size-5" aria-hidden />
+            <span className="max-w-full">{tx('nav.more')}</span>
+          </button>
         </li>
       </ul>
     </nav>
@@ -283,6 +367,10 @@ function Footer() {
         <div className="flex flex-col gap-1 text-xs text-muted-foreground">
           <p>{tx('ft.operator', { name: tenant.name, j: tenant.jurisdiction })}</p>
           <p>{tx('ft.copy', { name: tenant.name, age: tenant.minAge })}</p>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="mt-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold text-foreground hover:bg-muted">
+            <ArrowUp className="size-4" aria-hidden />
+            {tx('race.top')}
+          </button>
         </div>
       </div>
     </footer>
@@ -389,6 +477,7 @@ function ProtoPanel() {
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const { t } = useStore()
+  const [menu, setMenu] = useState(false)
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">
@@ -396,12 +485,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       </a>
       <p className="bg-foreground px-4 py-1.5 text-center text-xs font-medium text-background">{t('c.simulated')}</p>
       <OfflineBanner />
-      <Header />
+      <Header onMenu={() => setMenu(true)} />
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:py-8">
         {children}
       </main>
       <Footer />
-      <BottomNav />
+      <BottomNav onMenu={() => setMenu(true)} />
+      <MenuDrawer open={menu} onClose={() => setMenu(false)} />
       <SlipButton floating />
       <ProtoPanel />
       <SlipSheet />

@@ -7,6 +7,7 @@ import type { Race } from '@/lib/mock'
 import { cn } from '@/lib/utils'
 import { useStore } from './store'
 import { GameIcon, GamePill, Silk, useGame } from './ui'
+import { RunnerInfoButton } from './runner-sheet'
 
 export function BetBuilder({ race }: { race: Race }) {
   const { t, tenant, fmt, addTicket, setSlipOpen } = useStore()
@@ -132,14 +133,14 @@ export function BetBuilder({ race }: { race: Race }) {
               const idx = picks.indexOf(r.n)
               const on = idx >= 0
               return (
-                <li key={r.n}>
+                <li key={r.n} className="flex items-stretch gap-1">
                   <button
                     type="button"
                     disabled={r.nonRunner}
                     aria-pressed={on}
                     onClick={() => toggle(r.n)}
                     className={cn(
-                      'flex min-h-14 w-full items-center gap-3 rounded-xl border p-2 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                      'flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl border p-2 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                       on ? 'border-primary bg-accent' : 'border-border bg-card hover:bg-muted',
                     )}
                   >
@@ -163,6 +164,7 @@ export function BetBuilder({ race }: { race: Race }) {
                     </span>
                     {on && ordered && <span className="flex size-7 items-center justify-center rounded-full bg-gold text-sm font-bold text-background">{idx + 1}</span>}
                   </button>
+                  <RunnerInfoButton runner={r} race={race} className="self-center" />
                 </li>
               )
             })}

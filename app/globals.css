@@ -128,3 +128,17 @@
 dialog::backdrop {
   background: oklch(0.1 0.01 160 / 0.55);
 }
+
+body {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-pop { from { opacity: 0; transform: translateY(-46%); } }
+@keyframes backdrop-in { from { opacity: 0; } }
+@keyframes drawer-in { from { transform: translateX(-100%); } }
+@keyframes drawer-in-rtl { from { transform: translateX(100%); } }
+dialog[open].sheet { animation: sheet-up 0.22s ease-out; }
+dialog[open].sheet::backdrop, dialog[open].drawer::backdrop { animation: backdrop-in 0.2s ease-out; }
+dialog[open].drawer { animation: drawer-in 0.22s ease-out; }
+[dir='rtl'] dialog[open].drawer { animation-name: drawer-in-rtl; }
+@media (min-width: 768px) { dialog[open].sheet { animation-name: sheet-pop; } }

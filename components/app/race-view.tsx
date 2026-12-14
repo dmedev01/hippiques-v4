@@ -1,10 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { getMeeting, type Race } from '@/lib/mock'
+import { getMeeting, getRace, type Race } from '@/lib/mock'
 import { BetBuilder } from './bet-builder'
 import { useHref, useRaceState, useStore } from './store'
 import { Countdown, Loadable, MeetingName, RaceNumber, Skeleton, StateBlock, StatusBadge, useGame } from './ui'
@@ -78,6 +78,10 @@ export function RaceView({ race }: { race: Race }) {
   const href = useHref()
   const { status } = useRaceState(race.id)
   const meeting = getMeeting(race.meetingId)
+  const ids = meeting?.raceIds ?? []
+  const at = ids.indexOf(race.id)
+  const prev = at > 0 ? getRace(ids[at - 1]) : undefined
+  const next = at >= 0 && at < ids.length - 1 ? getRace(ids[at + 1]) : undefined
   const [tab, setTab] = useState<Tab>('runners')
   const refs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
   const note = {
@@ -99,10 +103,28 @@ export function RaceView({ race }: { race: Race }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={href('/')} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary">
-        <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
-        {t('nav.programme')}
-      </Link>
+      <nav aria-label={tx('race.crumb')}>
+        <ol className="flex flex-wrap items-center gap-x-1 text-sm">
+          <li>
+            <Link href={href('/')} className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary">
+              <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
+              {t('nav.programme')}
+            </Link>
+          </li>
+          {meeting && (
+            <li className="flex items-center gap-1 text-muted-foreground">
+              <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
+              <Link href={href('/')} className="inline-flex min-h-11 items-center hover:underline">
+                {meeting.venue}
+              </Link>
+            </li>
+          )}
+          <li aria-current="page" className="flex items-center gap-1 font-semibold">
+            <ChevronRight className="size-4 text-muted-foreground rtl:rotate-180" aria-hidden />
+            C{race.num}
+          </li>
+        </ol>
+      </nav>
       <header className="rounded-2xl border border-border bg-card p-4 md:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <RaceNumber race={race} />
@@ -137,7 +159,7 @@ export function RaceView({ race }: { race: Race }) {
         ))}
       </div>
 
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0}>
+      <div key={tab} role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0} className="animate-in fade-in duration-200">
         <Loadable
           resetKey={race.id}
           skeleton={
@@ -163,6 +185,37 @@ export function RaceView({ race }: { race: Race }) {
           {tab === 'rapports' && <RapportsPanel race={race} />}
         </Loadable>
       </div>
+
+      <nav aria-label={tx('race.quick')} className="grid grid-cols-2 gap-2 border-t border-border pt-4">
+        {prev ? (
+          <Link href={href(`/course/${prev.id}`)} className="flex min-h-14 items-center gap-2 rounded-xl border border-border bg-card p-3 text-start hover:bg-muted">
+            <ChevronLeft className="size-5 shrink-0 rtl:rotate-180" aria-hidden />
+            <span className="min-w-0">
+              <span className="block text-xs text-muted-foreground">{tx('race.prev')}</span>
+              <span className="block truncate text-sm font-semibold">C{prev.num} · {prev.name}</span>
+            </span>
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link href={href(`/course/${next.id}`)} className="flex min-h-14 items-center justify-end gap-2 rounded-xl border border-border bg-card p-3 text-end hover:bg-muted">
+            <span className="min-w-0">
+              <span className="block text-xs text-muted-foreground">{tx('race.next')}</span>
+              <span className="block truncate text-sm font-semibold">C{next.num} · {next.name}</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 rtl:rotate-180" aria-hidden />
+          </Link>
+        ) : (
+          <span />
+        )}
+        <Link href={href('/')} className="flex min-h-11 items-center justify-center rounded-lg border border-border text-sm font-semibold hover:bg-muted">
+          {tx('race.allRaces')}
+        </Link>
+        <Link href={href('/resultats')} className="flex min-h-11 items-center justify-center rounded-lg border border-border text-sm font-semibold hover:bg-muted">
+          {tx('race.resultsLink')}
+        </Link>
+      </nav>
     </div>
   )
 }

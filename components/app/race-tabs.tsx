@@ -4,19 +4,7 @@ import { cn } from '@/lib/utils'
 import type { Race, Runner } from '@/lib/mock'
 import { useStore } from './store'
 import { Silk, StateBlock } from './ui'
-
-function FormChips({ form }: { form: string }) {
-  const parts = form.match(/\d+[a-z]/g) ?? []
-  return (
-    <span className="flex gap-1" aria-label={form}>
-      {parts.map((p, i) => (
-        <span key={i} className={cn('inline-flex h-6 min-w-7 items-center justify-center rounded px-1 text-xs font-bold tabular-nums', p.startsWith('1') ? 'bg-accent text-accent-foreground' : 'bg-muted text-muted-foreground')}>
-          {p}
-        </span>
-      ))}
-    </span>
-  )
-}
+import { FormChips, RunnerInfoButton } from './runner-sheet'
 
 function Num({ n, nr }: { n: number; nr?: boolean }) {
   return (
@@ -47,6 +35,7 @@ export function RunnerList({ race, detailed }: { race: Race; detailed?: boolean 
                 </p>
               </div>
               {r.nonRunner && <span className="rounded-full bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive">{tx('run.nr')}</span>}
+              <RunnerInfoButton runner={r} race={race} />
             </div>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
               <FormChips form={r.form} />
@@ -70,6 +59,7 @@ export function RunnerList({ race, detailed }: { race: Race; detailed?: boolean 
               <th scope="col" className="p-3 text-start font-semibold">{tx('run.weight')}</th>
               <th scope="col" className="p-3 text-start font-semibold">{tx('run.form')}</th>
               {detailed && <th scope="col" className="p-3 text-start font-semibold">{tx('run.record')}</th>}
+              <th scope="col" className="p-3"><span className="sr-only">{tx('det.title')}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -88,6 +78,7 @@ export function RunnerList({ race, detailed }: { race: Race; detailed?: boolean 
                 <td className="p-3 tabular-nums">{tx('run.kg', { n: r.weight })}</td>
                 <td className="p-3"><FormChips form={r.form} /></td>
                 {detailed && <td className="p-3 text-muted-foreground">{tx('run.wins', { w: r.wins, r: r.runs })}</td>}
+                <td className="p-3"><RunnerInfoButton runner={r} race={race} /></td>
               </tr>
             ))}
           </tbody>
