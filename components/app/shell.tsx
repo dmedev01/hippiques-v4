@@ -68,6 +68,24 @@ function ThemeToggle() {
   )
 }
 
+function DrawerTheme() {
+  const { theme, setTheme, t } = useStore()
+  const dark = theme === 'dark'
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      className="flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border px-3 text-sm font-semibold hover:bg-muted"
+    >
+      <span>{t('c.theme')}</span>
+      <span className="flex items-center gap-2 text-muted-foreground">
+        {dark ? <Moon className="size-5" aria-hidden /> : <Sun className="size-5" aria-hidden />}
+        {dark ? t('theme.dark') : t('theme.light')}
+      </span>
+    </button>
+  )
+}
+
 function LangSwitch({ compact }: { compact?: boolean }) {
   const { locale, setLocale, t } = useStore()
   const langs: { id: Locale; label: string; name: string }[] = [
@@ -188,6 +206,7 @@ function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
       <div className="flex flex-col gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <h2 className="px-1 text-sm font-bold text-muted-foreground">{tx('nav.preferences')}</h2>
         <LangSwitch />
+        <DrawerTheme />
         <p className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
           <ShieldCheck className="size-4 shrink-0" aria-hidden />
           {tenant.minAge}+ · {t('rg.help')}: <span dir="ltr">{tenant.helpline}</span>
@@ -204,9 +223,14 @@ function Header({ onMenu }: { onMenu: () => void }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <Link href="/" aria-label={tenant.name}>
-          <Brand />
-        </Link>
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={onMenu} aria-label={tx('nav.menu')} className="-ms-2 hidden size-11 items-center justify-center rounded-lg hover:bg-muted md:flex lg:hidden">
+            <Menu className="size-5" aria-hidden />
+          </button>
+          <Link href="/" aria-label={tenant.name}>
+            <Brand />
+          </Link>
+        </div>
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {nav.slice(0, MAX_INLINE).map((n) => (
             <Link
@@ -226,9 +250,6 @@ function Header({ onMenu }: { onMenu: () => void }) {
           )}
         </nav>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={onMenu} aria-label={tx('nav.menu')} className="hidden size-11 items-center justify-center rounded-lg hover:bg-muted md:flex lg:hidden">
-            <Menu className="size-5" aria-hidden />
-          </button>
           <div className="hidden lg:block">
             <LangSwitch compact />
           </div>
