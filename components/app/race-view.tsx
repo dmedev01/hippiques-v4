@@ -167,7 +167,7 @@ export function RaceView({ race }: { race: Race }) {
         </p>
       </header>
 
-      <div role="tablist" aria-label={tx('tab.label')} className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 md:mx-0 md:px-0">
+      <div role="tablist" aria-label={tx('tab.label')} className="flex gap-1 overflow-x-auto border-b border-border">
         {TABS.map((id, i) => (
           <button
             key={id}
