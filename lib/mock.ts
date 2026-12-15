@@ -1,6 +1,6 @@
 import type { GameId } from './games'
 
-export type Discipline = 'trot' | 'flat' | 'hurdles'
+export type Discipline = import('./discipline').DisciplineCode
 export type RaceStatus = 'open' | 'suspended' | 'finished' | 'cancelled'
 
 export interface Runner {

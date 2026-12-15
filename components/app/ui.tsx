@@ -1,5 +1,7 @@
 'use client'
 
+import { DisciplineIcon } from './discipline-icon'
+import { disciplineLabelKey } from '@/lib/discipline'
 import Link from 'next/link'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { AlertTriangle, Check, CheckCircle2, CircleSlash, Clock, Flag, Inbox, Lock, Route, Trophy, Users, WifiOff } from 'lucide-react'
@@ -11,10 +13,10 @@ import { presentGame, type GameImage } from '@/lib/game-presentation'
 import { meetingCode } from '@/lib/meetings'
 import { useRaceState, useStore } from './store'
 
-function MetaChip({ Icon, children, tone = 'muted', compact = false }: { Icon: typeof Clock; children: React.ReactNode; tone?: 'muted' | 'accent'; compact?: boolean }) {
+function MetaChip({ Icon, children, tone = 'muted', compact = false, custom }: { Icon: typeof Clock; custom?: React.ReactNode; children: React.ReactNode; tone?: 'muted' | 'accent'; compact?: boolean }) {
   return (
     <span className={cn('inline-flex items-center gap-1.5 rounded-md text-sm font-medium tabular-nums', compact ? 'px-1.5 py-0.5' : 'px-2 py-1', tone === 'accent' ? 'bg-accent text-accent-foreground' : 'bg-muted text-foreground')}>
-      {!compact && <Icon className="size-4 shrink-0 text-primary" aria-hidden />}
+      {custom ?? (!compact && <Icon className="size-4 shrink-0 text-primary" aria-hidden />)}
       {children}
     </span>
   )
@@ -27,7 +29,7 @@ export function RaceMeta({ race, withPrize = false, compact = false, className }
   return (
     <ul className={cn('flex flex-wrap items-center gap-1.5', className)}>
       <li><MetaChip compact={compact} Icon={Clock}>{race.time}</MetaChip></li>
-      <li><MetaChip compact={compact} Icon={Flag}>{t(`race.${race.discipline}` as 'race.trot')}</MetaChip></li>
+      <li><MetaChip compact={compact} Icon={Flag} custom={<DisciplineIcon code={race.discipline} className="size-4 shrink-0 text-primary" />}>{t(disciplineLabelKey(race.discipline))}</MetaChip></li>
       <li><MetaChip compact={compact} Icon={Route}>{race.distance} m</MetaChip></li>
       <li><MetaChip compact={compact} Icon={Users}>{runners} {t('c.runners').toLowerCase()}</MetaChip></li>
       {withPrize && (
