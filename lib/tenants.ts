@@ -19,6 +19,8 @@ export interface Tenant {
   /** Which game naming and artwork family this tenant uses. */
   gameFamily: GameFamily
   features: { predictions: boolean; pools: boolean; promos: boolean }
+  /** Optional tenant-specific menu items; extra items collapse into the More menu. */
+  extraNav?: { href: string; label: string }[]
   /** Hue of the provisional brand colour. Replace with logo-derived tokens once logos are supplied. */
   brandHue: number
   /** Official logo, rendered untouched. */

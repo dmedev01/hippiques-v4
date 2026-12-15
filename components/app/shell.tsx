@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ArrowUp, BookOpen, CalendarDays, Gift, Menu, Moon, ReceiptText, SlidersHorizontal, Sparkles, Sun, Trophy, User, WifiOff, X, Ellipsis, ShieldCheck, ScanLine } from 'lucide-react'
+import { ArrowUp, BookOpen, CalendarDays, Gift, Menu, Moon, ReceiptText, SlidersHorizontal, Sparkles, Sun, Trophy, User, WifiOff, X, Ellipsis, ShieldCheck, ScanLine, Wallet } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { TENANTS, type Locale, type TenantId } from '@/lib/tenants'
@@ -19,6 +19,7 @@ function useNav() {
     { href: '/pronostics', label: t('nav.predictions'), Icon: Sparkles, show: tenant.features.predictions },
     { href: '/guide', label: t('nav.guides'), Icon: BookOpen, show: true, secondary: true },
     { href: '/offres', label: t('nav.promos'), Icon: Gift, show: tenant.features.promos || tenant.features.pools, secondary: true },
+    ...(tenant.extraNav ?? []).map((e) => ({ ...e, Icon: Menu, show: true, secondary: true })),
   ]
   return items.filter((i) => i.show) as { href: string; label: string; Icon: typeof Gift; show: boolean; secondary?: boolean }[]
 }
@@ -135,17 +136,38 @@ function SlipButton({ floating }: { floating?: boolean }) {
 
 function AccountChip() {
   const { user, mode, balance, fmt, t } = useStore()
-  if (!user)
+  const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold whitespace-nowrap sm:px-4'
+  if (!user && mode === 'B')
     return (
-      <Link href="/compte" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">
-        {t('c.login')}
+      <Link href="/compte" className={cn(btn, 'bg-primary text-primary-foreground')}>
+        {t('nav.account')}
       </Link>
     )
+  if (!user)
+    return (
+      <div className="flex items-center gap-1.5">
+        <Link href="/compte" className={cn(btn, 'border border-primary text-primary hover:bg-accent')}>
+          {t('c.login')}
+        </Link>
+        <Link href="/compte?view=register" className={cn(btn, 'bg-primary text-primary-foreground hover:opacity-90')}>
+          {t('c.register')}
+        </Link>
+      </div>
+    )
   return (
-    <Link href="/compte" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold">
-      <User className="size-4" aria-hidden />
-      <span className="sr-only">{t('c.balance')}</span>
-      <span className="tabular-nums">{mode === 'B' ? t('nav.account') : fmt(balance)}</span>
+    <Link href="/compte" className={cn(btn, 'border border-border')}>
+      {mode === 'B' ? (
+        <>
+          <User className="size-4" aria-hidden />
+          {t('nav.account')}
+        </>
+      ) : (
+        <>
+          <Wallet className="size-4" aria-hidden />
+          <span className="sr-only">{t('c.balance')}</span>
+          <span className="tabular-nums">{fmt(balance)}</span>
+        </>
+      )}
     </Link>
   )
 }
@@ -223,7 +245,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1">
           <button type="button" onClick={onMenu} aria-label={tx('nav.menu')} className="-ms-2 hidden size-11 items-center justify-center rounded-lg hover:bg-muted md:flex lg:hidden">
             <Menu className="size-5" aria-hidden />
           </button>
@@ -249,13 +271,12 @@ function Header({ onMenu }: { onMenu: () => void }) {
             </button>
           )}
         </nav>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <div className="hidden lg:block">
             <LangSwitch compact />
           </div>
-          <ThemeToggle />
           <div className="hidden sm:block">
-            <SlipButton />
+            <ThemeToggle />
           </div>
           <AccountChip />
         </div>

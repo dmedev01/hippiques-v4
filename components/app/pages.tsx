@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { GAMES } from '@/lib/games'
 import { POOLS, PROMOS, RACES } from '@/lib/mock'
@@ -156,6 +156,9 @@ export function AccountPage() {
   const { t, tenant, user, mode, login, logout, balance, fmt, deposit, withdraw, placed, txs, depositLimit, setDepositLimit, exclusion, setExclusion, locale } = useStore()
   const [tab, setTab] = useState<'wallet' | 'tickets' | 'tx' | 'limits'>('wallet')
   const [view, setView] = useState<'login' | 'register' | 'forgot' | 'verify'>('login')
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('view') === 'register') setView('register')
+  }, [])
   const [amount, setAmount] = useState(1000)
   const [msg, setMsg] = useState('')
   const [dob, setDob] = useState('')
