@@ -49,3 +49,16 @@ export function combinations(n: number, k: number, ordered: boolean) {
 export function isOrdered(game: GameDef, orderedMode: boolean) {
   return game.ordered === 'both' ? orderedMode : game.ordered
 }
+
+export type Formula = 'standard' | 'champ'
+
+/** Champ (Base + Associés) applies to unordered games that find at least two horses. */
+export function supportsChamp(game: GameDef, ordered: boolean) {
+  return !ordered && game.k >= 2
+}
+
+/** Champ: every Base horse is in each combination; the remaining k - b places come from the Associés. */
+export function champCombinations(bases: number, associes: number, k: number) {
+  if (bases < 1 || bases > k - 1) return 0
+  return choose(associes, k - bases)
+}

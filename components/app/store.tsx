@@ -18,6 +18,9 @@ export interface Ticket {
   game: GameId
   ordered: boolean
   picks: number[]
+  formula?: 'standard' | 'champ'
+  bases?: number[]
+  associes?: number[]
   unit: number
   combos: number
   cost: number

@@ -15,8 +15,8 @@ import { useRaceState, useStore } from './store'
 
 function MetaChip({ Icon, children, tone = 'muted', compact = false, custom }: { Icon: typeof Clock; custom?: React.ReactNode; children: React.ReactNode; tone?: 'muted' | 'accent'; compact?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-md text-sm font-medium tabular-nums', compact ? 'px-1.5 py-0.5' : 'px-2 py-1', tone === 'accent' ? 'bg-accent text-accent-foreground' : 'bg-muted text-foreground')}>
-      {custom ?? (!compact && <Icon className="size-4 shrink-0 text-primary" aria-hidden />)}
+    <span className={cn('inline-flex items-center gap-1 rounded text-sm font-medium leading-5 tabular-nums', compact ? 'px-1.5' : 'px-1.5 py-0.5', tone === 'accent' ? 'bg-accent text-accent-foreground' : 'bg-muted text-foreground')}>
+      {custom ?? (!compact && <Icon className="size-3.5 shrink-0 text-primary" aria-hidden />)}
       {children}
     </span>
   )
@@ -27,9 +27,9 @@ export function RaceMeta({ race, withPrize = false, compact = false, className }
   const { t, fmt } = useStore()
   const runners = race.runners.filter((x) => !x.nonRunner).length
   return (
-    <ul className={cn('flex flex-wrap items-center gap-1.5', className)}>
+    <ul className={cn('flex flex-wrap items-center gap-1', className)}>
       <li><MetaChip compact={compact} Icon={Clock}>{race.time}</MetaChip></li>
-      <li><MetaChip compact={compact} Icon={Flag} custom={<DisciplineIcon code={race.discipline} className="size-4 shrink-0 text-primary" />}>{t(disciplineLabelKey(race.discipline))}</MetaChip></li>
+      <li><MetaChip compact={compact} Icon={Flag} custom={<DisciplineIcon code={race.discipline} className="size-3.5 shrink-0 text-primary" />}>{t(disciplineLabelKey(race.discipline))}</MetaChip></li>
       <li><MetaChip compact={compact} Icon={Route}>{race.distance} m</MetaChip></li>
       <li><MetaChip compact={compact} Icon={Users}>{runners} {t('c.runners').toLowerCase()}</MetaChip></li>
       {withPrize && (
@@ -189,11 +189,17 @@ export function GameChoice({ game, selected, onSelect }: { game: GameId; selecte
       aria-checked={selected}
       aria-label={gameOf(game).name}
       onClick={onSelect}
-      className={cn('relative flex min-h-11 min-w-0 items-center justify-center rounded-md px-2 pb-1.5 pt-1 transition-colors', selected ? 'bg-primary/10' : 'hover:bg-muted')}
+      className={cn(
+        'relative flex h-12 min-w-0 items-center justify-center rounded-lg border-b-[3px] px-1.5 transition-colors',
+        selected ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-muted',
+      )}
     >
-      <GameLogo game={game} height={30} />
-      {selected && <Check className="absolute end-0.5 top-0.5 size-3.5 text-primary" aria-hidden />}
-      <span aria-hidden className={cn('absolute inset-x-2 bottom-0 h-0.5 rounded-full', selected ? 'bg-primary' : 'bg-transparent')} />
+      <GameLogo game={game} height={28} />
+      {selected && (
+        <span aria-hidden className="absolute -end-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <Check className="size-3" strokeWidth={3} />
+        </span>
+      )}
     </button>
   )
 }

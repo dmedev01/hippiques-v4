@@ -371,9 +371,9 @@ function Footer() {
   ]
   return (
     <footer className="mt-12 border-t border-border bg-card pb-24 md:pb-8">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8">
-        <div className="grid gap-8 md:grid-cols-[1.2fr_repeat(3,1fr)]">
-          <div className="flex flex-col items-start gap-3">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:gap-8 md:py-8">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-[1.2fr_repeat(3,1fr)] md:gap-8">
+          <div className="col-span-2 flex flex-col items-start gap-1 md:col-span-1 md:gap-3">
             <Brand />
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
               {tx('ft.powered')}
@@ -389,12 +389,12 @@ function Footer() {
             </p>
           </div>
           {cols.map((c) => (
-            <nav key={c.title} aria-label={c.title}>
-              <h2 className="mb-1 text-sm font-bold">{c.title}</h2>
+            <nav key={c.title} aria-label={c.title} className="min-w-0 last:col-span-2 md:last:col-span-1 max-md:last:[&_ul]:grid max-md:last:[&_ul]:grid-cols-2 max-md:last:[&_ul]:gap-x-4">
+              <h2 className="mb-0.5 text-sm font-bold">{c.title}</h2>
               <ul>
                 {c.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                    <Link href={l.href} className="inline-flex min-h-10 items-center text-sm md:min-h-11 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
                       {l.label}
                     </Link>
                   </li>

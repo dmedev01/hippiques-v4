@@ -2,29 +2,38 @@
 
 import { ChevronDown, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { GAMES, combinations, isOrdered, type GameId } from '@/lib/games'
-import type { Race } from '@/lib/mock'
+import { GAMES, champCombinations, combinations, isOrdered, supportsChamp, type Formula, type GameId } from '@/lib/games'
+import { getMeeting, type Race } from '@/lib/mock'
 import { cn } from '@/lib/utils'
 import { useStore } from './store'
 import { GameChoice, Silk, useGame } from './ui'
 import { RunnerDetails, RunnerInfoToggle } from './runner-sheet'
 
 export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: number) => void }) {
-  const { t, tenant, fmt, addTicket, setSlipOpen } = useStore()
+  const { t, tx, tenant, fmt, locale, addTicket, setSlipOpen } = useStore()
   const gameOf = useGame()
   const games = race.games.filter((g) => tenant.games.includes(g))
   const [gameId, setGameId] = useState<GameId>(games[0])
+  const [formula, setFormula] = useState<Formula>('standard')
   const [picks, setPicks] = useState<number[]>([])
+  const [bases, setBases] = useState<number[]>([])
+  const [associes, setAssocies] = useState<number[]>([])
   const [orderedMode, setOrderedMode] = useState(false)
   const [unit, setUnit] = useState(tenant.stake.presets[0])
   const [opened, setOpened] = useState<number | null>(null)
   const [details, setDetails] = useState(false)
   const [added, setAdded] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
 
   const game = GAMES[gameId] ?? GAMES[games[0]]
   const ordered = isOrdered(game, orderedMode)
-  const combos = combinations(picks.length, game.k, ordered)
+  const champAllowed = supportsChamp(game, ordered)
+  const champ = formula === 'champ' && champAllowed
+  const maxBases = game.k - 1
+  const selectedCount = champ ? bases.length + associes.length : picks.length
+  const combos = champ ? champCombinations(bases.length, associes.length, game.k) : combinations(picks.length, game.k, ordered)
   const cost = combos * unit
+  const meeting = getMeeting(race.meetingId)
 
   useEffect(() => {
     if (!games.includes(gameId)) setGameId(games[0])
@@ -32,35 +41,91 @@ export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: 
   }, [tenant.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const overMax = cost > tenant.stake.max
+  const needAssoc = champ && bases.length >= 1 ? Math.max(0, game.k - bases.length - associes.length) : 0
   const valid = combos > 0 && !overMax
   const need = Math.max(0, game.k - picks.length)
 
   const hint = useMemo(() => {
+    if (champ) return tx('fm.hintChamp', { k: game.k })
     if (ordered) return t('bet.pickExact', { k: game.k })
     return game.k === 1 ? t('bet.pickOne') : t('bet.pickMany', { k: game.k })
-  }, [ordered, game.k, t])
+  }, [champ, ordered, game.k, t, tx])
+
+  function clearSelection(withNotice: boolean) {
+    const had = selectedCount > 0
+    setPicks([])
+    setBases([])
+    setAssocies([])
+    setAdded(false)
+    setNotice(withNotice && had ? tx('fm.reset') : null)
+  }
 
   function toggle(n: number) {
     setAdded(false)
-    setPicks((p) => {
-      if (p.includes(n)) return p.filter((x) => x !== n)
-      const limit = ordered ? game.k : game.maxPicks
-      return p.length >= limit ? p : [...p, n]
-    })
+    setNotice(null)
+    if (picks.includes(n)) return setPicks(picks.filter((x) => x !== n))
+    const limit = ordered ? game.k : game.maxPicks
+    if (picks.length >= limit) return setNotice(tx('fm.maxTotal', { m: limit }))
+    setPicks([...picks, n])
+  }
+
+  function toggleBase(n: number) {
+    setAdded(false)
+    setNotice(null)
+    if (bases.includes(n)) return setBases(bases.filter((x) => x !== n))
+    if (bases.length >= maxBases) return setNotice(tx('fm.maxBase', { m: maxBases }))
+    if (!associes.includes(n) && selectedCount >= game.maxPicks) return setNotice(tx('fm.maxTotal', { m: game.maxPicks }))
+    setAssocies(associes.filter((x) => x !== n))
+    setBases([...bases, n])
+  }
+
+  function toggleAssoc(n: number) {
+    setAdded(false)
+    setNotice(null)
+    if (associes.includes(n)) return setAssocies(associes.filter((x) => x !== n))
+    if (!bases.includes(n) && selectedCount >= game.maxPicks) return setNotice(tx('fm.maxTotal', { m: game.maxPicks }))
+    setBases(bases.filter((x) => x !== n))
+    setAssocies([...associes, n])
   }
 
   function pickGame(id: GameId) {
+    const next = GAMES[id]
     setGameId(id)
-    setPicks([])
-    setAdded(false)
+    if (!supportsChamp(next, isOrdered(next, orderedMode))) setFormula('standard')
+    clearSelection(true)
+  }
+
+  function pickFormula(f: Formula) {
+    if (f === formula) return
+    setFormula(f)
+    clearSelection(true)
+  }
+
+  function pickOrder(o: boolean) {
+    setOrderedMode(o)
+    if (o) setFormula('standard')
+    clearSelection(true)
   }
 
   function add() {
     if (!valid) return
-    addTicket({ raceId: race.id, game: game.id, ordered, picks, unit, combos, cost })
-    setPicks([])
+    const all = champ ? [...bases, ...associes] : picks
+    addTicket({
+      raceId: race.id,
+      game: game.id,
+      ordered,
+      picks: all,
+      ...(champ ? { formula: 'champ' as const, bases, associes } : { formula: 'standard' as const }),
+      unit,
+      combos,
+      cost,
+    })
+    clearSelection(false)
     setAdded(true)
   }
+
+  const oddsFmt = (v: number) => v.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  const list = (a: number[]) => (a.length ? a.join(' · ') : tx('fm.none'))
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -69,30 +134,52 @@ export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: 
           <h2 id="step1" className="mb-2 font-bold">
             {t('bet.step1')}
           </h2>
-          <div className="grid grid-cols-3 gap-x-1 gap-y-1 sm:grid-cols-4 lg:grid-cols-6" role="radiogroup" aria-labelledby="step1">
+          <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 lg:grid-cols-6" role="radiogroup" aria-labelledby="step1">
             {games.map((g) => (
               <GameChoice key={g} game={g} selected={g === game.id} onSelect={() => pickGame(g)} />
             ))}
           </div>
           <p className="mt-2 text-sm text-muted-foreground">{t(`gd.${game.id}` as 'gd.tierce')}</p>
-          {game.ordered === 'both' && (
-            <div className="mt-3 inline-flex rounded-lg border border-border p-0.5" role="group">
-              {[false, true].map((o) => (
-                <button
-                  key={String(o)}
-                  type="button"
-                  aria-pressed={orderedMode === o}
-                  onClick={() => {
-                    setOrderedMode(o)
-                    setPicks([])
-                  }}
-                  className={cn('min-h-10 rounded-md px-3 text-sm font-semibold', orderedMode === o ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}
-                >
-                  {o ? t('bet.ordered') : t('bet.unordered')}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            {game.ordered === 'both' && (
+              <div className="inline-flex rounded-lg border border-border p-0.5" role="group">
+                {[false, true].map((o) => (
+                  <button
+                    key={String(o)}
+                    type="button"
+                    aria-pressed={orderedMode === o}
+                    onClick={() => pickOrder(o)}
+                    className={cn('min-h-10 rounded-md px-3 text-sm font-semibold', orderedMode === o ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}
+                  >
+                    {o ? t('bet.ordered') : t('bet.unordered')}
+                  </button>
+                ))}
+              </div>
+            )}
+            {game.k >= 2 && (
+              <div className="flex items-center gap-2" role="group" aria-label={tx('fm.title')}>
+                <span className="text-sm font-semibold">{tx('fm.title')}</span>
+                <div className="inline-flex rounded-lg border border-border p-0.5">
+                  {(['standard', 'champ'] as Formula[]).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      aria-pressed={formula === f && (f === 'standard' || champAllowed)}
+                      disabled={f === 'champ' && !champAllowed}
+                      onClick={() => pickFormula(f)}
+                      className={cn(
+                        'min-h-10 rounded-md px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50',
+                        (f === 'standard' ? !champ : champ) ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
+                      )}
+                    >
+                      {tx(f === 'standard' ? 'fm.standard' : 'fm.champ')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          {game.k >= 2 && !champAllowed && <p className="mt-2 text-sm text-muted-foreground">{tx('fm.champOnlyUnordered')}</p>}
         </section>
 
         <section aria-labelledby="step2">
@@ -105,43 +192,91 @@ export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: 
               <ChevronDown className={cn('size-4 transition-transform', details && 'rotate-180')} aria-hidden />
             </button>
           </div>
-          <p className="mb-3 text-sm text-muted-foreground">{hint}</p>
+          <p className="text-sm text-muted-foreground">{hint}</p>
+          <p className="mb-3 text-sm text-muted-foreground">{tx('fm.oddsNote')}</p>
+          <p role="status" className={cn('mb-3 rounded-lg bg-muted px-3 py-2 text-sm font-semibold', !notice && 'sr-only')}>
+            {notice}
+          </p>
           <ul className="flex flex-col gap-2">
             {race.runners.map((r) => {
               const idx = picks.indexOf(r.n)
-              const on = idx >= 0
+              const isBase = bases.includes(r.n)
+              const isAssoc = associes.includes(r.n)
+              const on = champ ? isBase || isAssoc : idx >= 0
+              const info = (
+                <>
+                  <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg text-lg font-extrabold tabular-nums', on ? 'bg-primary text-primary-foreground' : 'bg-muted')}>{r.n}</span>
+                  <Silk runner={r} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">
+                      {r.name}
+                      {r.nonRunner && <span className="ms-2 text-sm font-medium text-destructive">{t('race.nonRunner')}</span>}
+                    </span>
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {t('race.jockey')}: {r.jockey} · {t('race.form')}: <span className="font-mono">{r.form}</span>
+                    </span>
+                    {details && (
+                      <span className="mt-1 block text-sm text-muted-foreground">
+                        {t('race.trainer')}: {r.trainer} · {t('race.age')} {r.age} · {r.weight} kg · {t('race.record')} {r.wins}/{r.runs}
+                      </span>
+                    )}
+                  </span>
+                  {r.odds != null && !r.nonRunner && (
+                    <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-sm font-bold tabular-nums">
+                      <span className="sr-only">{tx('fm.odds')} </span>
+                      {oddsFmt(r.odds)}
+                    </span>
+                  )}
+                  {!champ && on && ordered && <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-background">{idx + 1}</span>}
+                </>
+              )
               return (
-                <li key={r.n} className={cn('overflow-hidden rounded-xl border transition-colors', on ? 'border-primary bg-accent' : 'border-border bg-card', r.nonRunner && 'opacity-50')}>
+                <li
+                  key={r.n}
+                  className={cn(
+                    'overflow-hidden rounded-xl border transition-colors',
+                    isBase || (!champ && on) ? 'border-primary bg-accent' : isAssoc ? 'border-primary/60 bg-accent/50' : 'border-border bg-card',
+                    r.nonRunner && 'opacity-50',
+                  )}
+                >
                   <div className="flex items-stretch">
-                  <button
-                    type="button"
-                    disabled={r.nonRunner}
-                    aria-pressed={on}
-                    onClick={() => toggle(r.n)}
-                    className="flex min-h-14 min-w-0 flex-1 items-center gap-3 p-2 text-start transition-colors hover:bg-muted/60 disabled:cursor-not-allowed"
-                  >
-                    <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg text-lg font-extrabold tabular-nums', on ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
-                      {r.n}
-                    </span>
-                    <Silk runner={r} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">
-                        {r.name}
-                        {r.nonRunner && <span className="ms-2 text-sm font-medium text-destructive">{t('race.nonRunner')}</span>}
-                      </span>
-                      <span className="block truncate text-sm text-muted-foreground">
-                        {t('race.jockey')}: {r.jockey} · {t('race.form')}: <span className="font-mono">{r.form}</span>
-                      </span>
-                      {details && (
-                        <span className="mt-1 block text-sm text-muted-foreground">
-                          {t('race.trainer')}: {r.trainer} · {t('race.age')} {r.age} · {r.weight} kg · {t('race.record')} {r.wins}/{r.runs}
-                        </span>
-                      )}
-                    </span>
-                    {on && ordered && <span className="flex size-7 items-center justify-center rounded-full bg-gold text-sm font-bold text-background">{idx + 1}</span>}
-                  </button>
-                  <RunnerInfoToggle runner={r} open={opened === r.n} onToggle={() => setOpened(opened === r.n ? null : r.n)} id={`rd-${r.n}`} className="my-2 me-1 self-center" />
+                    {champ ? (
+                      <div className="flex min-h-14 min-w-0 flex-1 items-center gap-3 p-2">{info}</div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={r.nonRunner}
+                        aria-pressed={on}
+                        onClick={() => toggle(r.n)}
+                        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 p-2 text-start transition-colors hover:bg-muted/60 disabled:cursor-not-allowed"
+                      >
+                        {info}
+                      </button>
+                    )}
+                    <RunnerInfoToggle runner={r} open={opened === r.n} onToggle={() => setOpened(opened === r.n ? null : r.n)} id={`rd-${r.n}`} className="my-2 me-1 self-center" />
                   </div>
+                  {champ && !r.nonRunner && (
+                    <div className="flex gap-2 px-2 pb-2" role="group" aria-label={r.name}>
+                      <button
+                        type="button"
+                        aria-pressed={isBase}
+                        aria-label={tx('fm.baseAria', { name: r.name })}
+                        onClick={() => toggleBase(r.n)}
+                        className={cn('min-h-11 flex-1 rounded-lg border text-sm font-semibold', isBase ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-muted')}
+                      >
+                        {tx('fm.base')}
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={isAssoc}
+                        aria-label={tx('fm.assocAria', { name: r.name })}
+                        onClick={() => toggleAssoc(r.n)}
+                        className={cn('min-h-11 flex-1 rounded-lg border text-sm font-semibold', isAssoc ? 'border-primary bg-primary/15 text-foreground' : 'border-border bg-card hover:bg-muted')}
+                      >
+                        {tx('fm.assoc')}
+                      </button>
+                    </div>
+                  )}
                   <div className="px-3 pb-1">
                     <RunnerDetails runner={r} open={opened === r.n} id={`rd-${r.n}`} onOpenPerf={onOpenPerf} />
                   </div>
@@ -186,11 +321,44 @@ export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: 
               />
             </label>
           </div>
-          <dl className="flex flex-col gap-1.5 border-t border-border pt-3 text-sm">
-            <div className="flex justify-between">
-              <dt>{t('bet.selected', { n: picks.length })}</dt>
-              <dd>{picks.length > 0 && picks.join(ordered ? ' › ' : ' · ')}</dd>
+          <dl className="flex flex-col gap-1.5 border-t border-border pt-3 text-sm" aria-live="polite">
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted-foreground">{tx('fm.race')}</dt>
+              <dd className="text-end font-semibold">
+                {race.id}
+                {meeting ? ` · ${meeting.venue}` : ''}
+              </dd>
             </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted-foreground">{tx('fm.game')}</dt>
+              <dd className="text-end font-semibold">
+                {gameOf(game.id).name}
+                {game.k >= 2 && ` · ${ordered ? t('bet.ordered') : t('bet.unordered')}`}
+              </dd>
+            </div>
+            {game.k >= 2 && (
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">{tx('fm.title')}</dt>
+                <dd className="font-semibold">{tx(champ ? 'fm.champ' : 'fm.standard')}</dd>
+              </div>
+            )}
+            {champ ? (
+              <>
+                <div className="flex justify-between gap-3">
+                  <dt>{tx('fm.base')}</dt>
+                  <dd className="text-end tabular-nums">{list(bases)}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt>{tx('fm.assocPlural')}</dt>
+                  <dd className="text-end tabular-nums">{list(associes)}</dd>
+                </div>
+              </>
+            ) : (
+              <div className="flex justify-between gap-3">
+                <dt>{t('bet.selected', { n: picks.length })}</dt>
+                <dd className="text-end tabular-nums">{picks.length > 0 && picks.join(ordered ? ' › ' : ' · ')}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt>{t('bet.combos')}</dt>
               <dd className="tabular-nums">{combos}</dd>
@@ -200,7 +368,9 @@ export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: 
               <dd className="tabular-nums">{fmt(cost)}</dd>
             </div>
           </dl>
-          {need > 0 && <p className="text-sm text-muted-foreground">{t('bet.pickMore', { n: need })}</p>}
+          {champ && bases.length === 0 && <p className="text-sm text-muted-foreground">{tx('fm.needBase', { m: maxBases })}</p>}
+          {champ && needAssoc > 0 && <p className="text-sm text-muted-foreground">{tx('fm.needAssoc', { n: needAssoc })}</p>}
+          {!champ && need > 0 && <p className="text-sm text-muted-foreground">{t('bet.pickMore', { n: need })}</p>}
           {ordered && picks.length > game.k && <p className="text-sm font-semibold text-destructive">{t('bet.tooMany')}</p>}
           {overMax && <p className="text-sm font-semibold text-destructive">{t('bet.maxCost', { max: fmt(tenant.stake.max) })}</p>}
           <button

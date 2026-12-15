@@ -16,7 +16,7 @@ function ticketClosed(tk: Ticket, sec: number) {
 }
 
 function TicketLine({ tk, closed, onRemove }: { tk: Ticket; closed: boolean; onRemove?: () => void }) {
-  const { t, fmt } = useStore()
+  const { t, tx, fmt } = useStore()
   const gameOf = useGame()
   const race = getRace(tk.raceId)
   return (
@@ -30,7 +30,15 @@ function TicketLine({ tk, closed, onRemove }: { tk: Ticket; closed: boolean; onR
             </span>
           </p>
           <p className="mt-1 text-sm">
-            {tk.picks.join(tk.ordered ? ' › ' : ' · ')} <span className="text-muted-foreground">({tk.ordered ? t('bet.ordered') : t('bet.unordered')})</span>
+            {tk.formula === 'champ' ? (
+              <>
+                {tx('fm.base')}: {tk.bases?.join(' · ')} · {tx('fm.assocPlural')}: {tk.associes?.join(' · ')} <span className="text-muted-foreground">({tx('fm.champ')})</span>
+              </>
+            ) : (
+              <>
+                {tk.picks.join(tk.ordered ? ' › ' : ' · ')} <span className="text-muted-foreground">({tk.ordered ? t('bet.ordered') : t('bet.unordered')})</span>
+              </>
+            )}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {t('bet.formula', { c: tk.combos, u: fmt(tk.unit) })}

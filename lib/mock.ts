@@ -17,6 +17,8 @@ export interface Runner {
   /** official silk image (PMU racing data); the drawn silk is the fallback */
   silkUrl?: string
   nonRunner?: boolean
+  /** Indicative win odds (cote). Prototype values are mocked; production reads the pari-mutuel feed. */
+  odds?: number
   /** Corde (stall/draw). Only set for races where a draw applies (flat). */
   draw?: number
 }
@@ -96,6 +98,7 @@ function makeRunners(seed: number, count: number, nonRunners: number[] = []): Ru
       silk: SILKS[(i + seed) % SILKS.length],
       silkUrl: `https://assets.racingdata.pmu.fr/silks/20261213/ARG/${(seed % 5) + 1}/20261213-ARG-${(seed % 5) + 1}-${i + 1}.png`,
       nonRunner: nonRunners.includes(i + 1),
+      odds: Math.round((2 + rng(seed * 31 + i)() * 38) * 10) / 10,
     }
   })
 }
