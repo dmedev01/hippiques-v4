@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import { MEETINGS, RACES, getRace } from '@/lib/mock'
 import { longDate } from '@/lib/format'
 import { useClock, useHref, useStore } from './store'
-import { Countdown, Loadable, RaceNumber, Skeleton, StateBlock, StatusBadge } from './ui'
+import { Countdown, Loadable, RaceMeta, RaceNumber, Skeleton, StateBlock, StatusBadge } from './ui'
 import { TicketCheck } from './ticket-check'
 import { Weather } from './weather'
 import { RaceGames } from './race-games'
@@ -145,9 +145,7 @@ function MeetingBoard() {
                   <RaceNumber race={r} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{r.name}</span>
-                    <span className="block text-sm text-muted-foreground">
-                      {r.time} · {t(`race.${r.discipline}` as 'race.trot')} · {r.distance} m · {r.runners.filter((x) => !x.nonRunner).length} {t('c.runners').toLowerCase()}
-                    </span>
+                    <RaceMeta race={r} compact className="mt-1" />
                     <RaceGames race={r} />
                   </span>
                   <Countdown raceId={id} />

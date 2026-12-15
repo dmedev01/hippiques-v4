@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { AlertTriangle, Check, CheckCircle2, CircleSlash, Clock, Inbox, Lock, WifiOff } from 'lucide-react'
+import { AlertTriangle, Check, CheckCircle2, CircleSlash, Clock, Flag, Inbox, Lock, Route, Trophy, Users, WifiOff } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatCountdown } from '@/lib/format'
 import type { Race, RaceStatus, Runner } from '@/lib/mock'
@@ -10,6 +10,37 @@ import { GAMES, isOrdered, type GameId } from '@/lib/games'
 import { presentGame, type GameImage } from '@/lib/game-presentation'
 import { meetingCode } from '@/lib/meetings'
 import { useRaceState, useStore } from './store'
+
+function MetaChip({ Icon, children, tone = 'muted', compact = false }: { Icon: typeof Clock; children: React.ReactNode; tone?: 'muted' | 'accent'; compact?: boolean }) {
+  return (
+    <span className={cn('inline-flex items-center gap-1.5 rounded-md text-sm font-medium tabular-nums', compact ? 'px-1.5 py-0.5' : 'px-2 py-1', tone === 'accent' ? 'bg-accent text-accent-foreground' : 'bg-muted text-foreground')}>
+      {!compact && <Icon className="size-4 shrink-0 text-primary" aria-hidden />}
+      {children}
+    </span>
+  )
+}
+
+/** Key race facts as compact chips; the prize is shown only where it is relevant (race header). */
+export function RaceMeta({ race, withPrize = false, compact = false, className }: { race: Race; withPrize?: boolean; compact?: boolean; className?: string }) {
+  const { t, fmt } = useStore()
+  const runners = race.runners.filter((x) => !x.nonRunner).length
+  return (
+    <ul className={cn('flex flex-wrap items-center gap-1.5', className)}>
+      <li><MetaChip compact={compact} Icon={Clock}>{race.time}</MetaChip></li>
+      <li><MetaChip compact={compact} Icon={Flag}>{t(`race.${race.discipline}` as 'race.trot')}</MetaChip></li>
+      <li><MetaChip compact={compact} Icon={Route}>{race.distance} m</MetaChip></li>
+      <li><MetaChip compact={compact} Icon={Users}>{runners} {t('c.runners').toLowerCase()}</MetaChip></li>
+      {withPrize && (
+        <li>
+          <MetaChip Icon={Trophy} tone="accent">
+            <span className="sr-only">{t('race.prize')}: </span>
+            {fmt(race.prize * 1000)}
+          </MetaChip>
+        </li>
+      )}
+    </ul>
+  )
+}
 
 export function StatusBadge({ status }: { status: RaceStatus | 'closed' }) {
   const { t } = useStore()

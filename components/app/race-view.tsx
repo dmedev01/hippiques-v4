@@ -8,7 +8,7 @@ import { getMeeting, getRace, type Race } from '@/lib/mock'
 import { BetBuilder } from './bet-builder'
 import { Disclosure } from './disclosure'
 import { useHref, useRaceState, useStore } from './store'
-import { Countdown, GameLogo, Loadable, MeetingName, RaceNumber, Skeleton, StateBlock, StatusBadge, useGame } from './ui'
+import { Countdown, GameLogo, Loadable, MeetingName, RaceMeta, RaceNumber, Skeleton, StateBlock, StatusBadge, useGame } from './ui'
 import { rapportRows, referenceStake } from '@/lib/rapports'
 import { ArrivalPanel, RunnerList, TipsPanel } from './race-tabs'
 import { PerformanceBoard } from './performances'
@@ -168,9 +168,12 @@ export function RaceView({ race }: { race: Race }) {
           {status === 'open' && <Countdown raceId={race.id} className="ms-auto" />}
         </div>
         <h1 className="mt-3 text-balance text-2xl font-bold md:text-3xl">{race.name}</h1>
-        <p className="mt-1 text-muted-foreground">
-          {meeting && <MeetingName venue={meeting.venue} compact />} · {t('race.off', { time: race.time })} · {t(`race.${race.discipline}` as 'race.trot')} · {race.distance} m · {t('race.prize')} {fmt(race.prize * 1000)}{meeting && ` · ${t('prog.going')}: ${meeting.going}`}
-        </p>
+        <RaceMeta race={race} withPrize className="mt-3" />
+        {meeting && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            <MeetingName venue={meeting.venue} compact /> · {t('prog.going')}: {meeting.going}
+          </p>
+        )}
       </header>
 
       <div role="tablist" aria-label={tx('tab.label')} className="flex gap-1 overflow-x-auto border-b border-border">
