@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { TENANTS, type Locale, type TenantId } from '@/lib/tenants'
 import { useHref, useStore } from './store'
-import { SlipSheet } from './slip'
+import { SlipPanel } from './slip'
 import { StateBlock } from './ui'
 
 function useNav() {
@@ -113,23 +113,22 @@ function LangSwitch({ compact }: { compact?: boolean }) {
   )
 }
 
-function SlipButton({ floating }: { floating?: boolean }) {
-  const { slip, setSlipOpen, t, fmt } = useStore()
-  if (floating && slip.length === 0) return null
+function SlipButton() {
+  const { slip, slipOpen, setSlipOpen, t, fmt } = useStore()
+  if (slip.length === 0 || slipOpen) return null
   const total = slip.reduce((a, b) => a + b.cost, 0)
   return (
     <button
+      id="slip-toggle"
       type="button"
+      aria-expanded={false}
       onClick={() => setSlipOpen(true)}
-      className={cn(
-        'inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold px-3 text-sm font-bold text-background',
-        floating && 'fixed end-3 bottom-20 z-30 min-h-12 px-4 shadow-lg md:bottom-4',
-      )}
+      className="fixed end-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 inline-flex min-h-12 items-center gap-2 rounded-lg bg-gold px-4 text-sm font-bold text-background shadow-lg md:bottom-4 xl:hidden"
     >
       <ReceiptText className="size-5" aria-hidden />
       {t('slip.view')}
       <span className="rounded-full bg-background/90 px-2 text-foreground">{slip.length}</span>
-      {floating && <span className="tabular-nums">{fmt(total)}</span>}
+      <span className="tabular-nums">{fmt(total)}</span>
     </button>
   )
 }
@@ -537,21 +536,23 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       </a>
       <OfflineBanner />
       <Header onMenu={() => setMenu(true)} />
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:py-8">
-        {children}
-      </main>
+      <div className="mx-auto flex w-full max-w-6xl flex-1 items-start gap-6 px-4 xl:has-[aside[data-slip]]:max-w-[93rem]">
+        <main id="main" className="min-w-0 flex-1 py-6 md:py-8">
+          {children}
+        </main>
+        <SlipPanel />
+      </div>
       <Footer />
       <BottomNav onMenu={() => setMenu(true)} />
       <MenuDrawer open={menu} onClose={() => setMenu(false)} />
-      <SlipButton floating />
+      <SlipButton />
       <ProtoPanel />
-      <SlipSheet />
     </div>
   )
 }
 
 export function EmbedShell({ children }: { children: React.ReactNode }) {
-  const { offline, slip, setSlipOpen, t, fmt } = useStore()
+  const { offline, slip, slipOpen, setSlipOpen, t, fmt } = useStore()
   const href = useHref()
   const total = slip.reduce((a, b) => a + b.cost, 0)
   return (
@@ -564,8 +565,11 @@ export function EmbedShell({ children }: { children: React.ReactNode }) {
       <main id="main" className="w-full flex-1 px-3 py-4">
         {children}
       </main>
+      <div className="px-3 pb-3">
+        <SlipPanel inline />
+      </div>
       {slip.length > 0 && (
-        <button type="button" onClick={() => setSlipOpen(true)} className="sticky bottom-0 flex min-h-14 w-full items-center justify-between bg-gold px-4 font-bold text-background">
+        <button type="button" aria-expanded={slipOpen} id="slip-toggle" onClick={() => setSlipOpen(!slipOpen)} className="sticky bottom-0 flex min-h-14 w-full items-center justify-between bg-gold px-4 font-bold text-background">
           <span className="inline-flex items-center gap-2">
             <ReceiptText className="size-5" aria-hidden />
             {t('slip.view')} ({slip.length})
@@ -574,7 +578,6 @@ export function EmbedShell({ children }: { children: React.ReactNode }) {
         </button>
       )}
       <span hidden>{href('/')}</span>
-      <SlipSheet />
     </div>
   )
 }
