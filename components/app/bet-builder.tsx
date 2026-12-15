@@ -7,7 +7,7 @@ import type { Race } from '@/lib/mock'
 import { cn } from '@/lib/utils'
 import { useStore } from './store'
 import { GameChoice, Silk, useGame } from './ui'
-import { RunnerInfoButton } from './runner-sheet'
+import { RunnerDetails, RunnerInfoToggle } from './runner-sheet'
 
 export function BetBuilder({ race }: { race: Race }) {
   const { t, tenant, fmt, addTicket, setSlipOpen } = useStore()
@@ -17,6 +17,7 @@ export function BetBuilder({ race }: { race: Race }) {
   const [picks, setPicks] = useState<number[]>([])
   const [orderedMode, setOrderedMode] = useState(false)
   const [unit, setUnit] = useState(tenant.stake.presets[0])
+  const [opened, setOpened] = useState<number | null>(null)
   const [details, setDetails] = useState(false)
   const [added, setAdded] = useState(false)
 
@@ -110,7 +111,8 @@ export function BetBuilder({ race }: { race: Race }) {
               const idx = picks.indexOf(r.n)
               const on = idx >= 0
               return (
-                <li key={r.n} className="flex items-stretch gap-1">
+                <li key={r.n} className="flex flex-col gap-1 rounded-xl">
+                  <div className="flex items-stretch gap-1">
                   <button
                     type="button"
                     disabled={r.nonRunner}
@@ -141,7 +143,9 @@ export function BetBuilder({ race }: { race: Race }) {
                     </span>
                     {on && ordered && <span className="flex size-7 items-center justify-center rounded-full bg-gold text-sm font-bold text-background">{idx + 1}</span>}
                   </button>
-                  <RunnerInfoButton runner={r} race={race} className="self-center" />
+                  <RunnerInfoToggle runner={r} open={opened === r.n} onToggle={() => setOpened(opened === r.n ? null : r.n)} id={`rd-${r.n}`} className="self-center" />
+                  </div>
+                  <RunnerDetails runner={r} open={opened === r.n} id={`rd-${r.n}`} />
                 </li>
               )
             })}

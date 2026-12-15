@@ -6,6 +6,7 @@ import { useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { getMeeting, getRace, type Race } from '@/lib/mock'
 import { BetBuilder } from './bet-builder'
+import { Disclosure } from './disclosure'
 import { useHref, useRaceState, useStore } from './store'
 import { Countdown, GameLogo, Loadable, MeetingName, RaceNumber, Skeleton, StateBlock, StatusBadge, useGame } from './ui'
 import { rapportRows, referenceStake } from '@/lib/rapports'
@@ -95,10 +96,9 @@ function RapportsPanel({ race }: { race: Race }) {
   return (
     <div className="flex flex-col gap-4">
       <Rapports race={race} />
-      <details className="rounded-xl border border-border bg-card p-3 text-sm">
-        <summary className="min-h-11 cursor-pointer py-2 font-semibold">{tx('rap.formulas')}</summary>
-        <p className="mt-1 text-muted-foreground">{tx('rap.formulaText')}</p>
-      </details>
+      <Disclosure title={tx('rap.formulas')}>
+        <p>{tx('rap.formulaText')}</p>
+      </Disclosure>
     </div>
   )
 }
