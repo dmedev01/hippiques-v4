@@ -29,3 +29,12 @@ export function formatCountdown(totalSeconds: number) {
   if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
   return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
 }
+
+/** Official race time, e.g. 1'38"40. */
+export function formatRaceTime(seconds: number) {
+  const m = Math.floor(seconds / 60)
+  const rest = seconds - m * 60
+  const s = Math.floor(rest)
+  const cc = Math.round((rest - s) * 100) % 100
+  return `${m}'${String(s).padStart(2, '0')}"${String(cc).padStart(2, '0')}`
+}

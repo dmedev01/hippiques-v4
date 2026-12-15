@@ -2,11 +2,11 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { AlertTriangle, CheckCircle2, CircleSlash, Clock, Inbox, Lock, WifiOff } from 'lucide-react'
+import { AlertTriangle, Check, CheckCircle2, CircleSlash, Clock, Inbox, Lock, WifiOff } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatCountdown } from '@/lib/format'
 import type { Race, RaceStatus, Runner } from '@/lib/mock'
-import type { GameId } from '@/lib/games'
+import { GAMES, isOrdered, type GameId } from '@/lib/games'
 import { presentGame, type GameImage } from '@/lib/game-presentation'
 import { meetingCode } from '@/lib/meetings'
 import { useRaceState, useStore } from './store'
@@ -121,6 +121,47 @@ export function GamePill({ image, height = 36 }: { image: GameImage; height?: nu
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={`/games/${image.file}.webp`} alt="" width={Math.round((height * image.w) / image.h)} height={height} loading="lazy" decoding="async" className="shrink-0" style={{ height, width: 'auto' }} />
+  )
+}
+
+/** Fixed-size game artwork: every logo sits in the same box, keeps its aspect ratio, and games without artwork use an icon and name in that box. */
+export function GameLogo({ game, height = 32, showName }: { game: GameId; height?: number; showName?: boolean }) {
+  const gameOf = useGame()
+  const p = gameOf(game)
+  if (p.image) {
+    return (
+      <span className="flex w-full items-center justify-center" style={{ height }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/games/${p.image.file}.webp`} alt="" loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" style={{ aspectRatio: `${p.image.w} / ${p.image.h}` }} />
+        <span className="sr-only">{p.name}</span>
+      </span>
+    )
+  }
+  const def = GAMES[game]
+  return (
+    <span className="flex w-full items-center justify-center gap-1.5 text-xs font-bold leading-tight" style={{ minHeight: height }}>
+      <GameIcon game={game} k={def.k} ordered={isOrdered(def, false)} placed={game.includes('place')} size={14} />
+      {(showName ?? true) && <span className="text-center">{p.name}</span>}
+    </span>
+  )
+}
+
+/** Selectable game: no badge or border; selection is an underline plus a check, with a 44px touch target. */
+export function GameChoice({ game, selected, onSelect }: { game: GameId; selected: boolean; onSelect: () => void }) {
+  const gameOf = useGame()
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      aria-label={gameOf(game).name}
+      onClick={onSelect}
+      className={cn('relative flex min-h-11 min-w-0 items-center justify-center rounded-md px-2 pb-1.5 pt-1 transition-colors', selected ? 'bg-primary/10' : 'hover:bg-muted')}
+    >
+      <GameLogo game={game} height={30} />
+      {selected && <Check className="absolute end-0.5 top-0.5 size-3.5 text-primary" aria-hidden />}
+      <span aria-hidden className={cn('absolute inset-x-2 bottom-0 h-0.5 rounded-full', selected ? 'bg-primary' : 'bg-transparent')} />
+    </button>
   )
 }
 

@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import type { Race, Runner } from '@/lib/mock'
 import { useStore } from './store'
 import { Silk, StateBlock } from './ui'
+import { formatRaceTime } from '@/lib/format'
 import { FormChips, RunnerInfoButton } from './runner-sheet'
 
 function Num({ n, nr }: { n: number; nr?: boolean }) {
@@ -125,22 +126,40 @@ export function TipsPanel({ race }: { race: Race }) {
 }
 
 export function ArrivalPanel({ race, status }: { race: Race; status: string }) {
-  const { t, tx } = useStore()
+  const { t, tx, locale } = useStore()
+  const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 })
+  const gapLabel = (g: number) => (g <= 0.1 ? tx('arr.head') : g <= 0.25 ? tx('arr.neck') : `+ ${nf.format(g)} ${tx('arr.len')}`)
   if (status === 'cancelled') return <StateBlock kind="suspended" title={t('status.cancelled')} text={tx('arr.noneCancelled')} />
   if (!race.arrival) return <StateBlock kind="empty" title={t('race.arrival')} text={tx('arr.none')} />
   return (
     <ol className="flex flex-col gap-2" aria-label={t('race.arrival')}>
       {race.arrival.map((n, i) => {
         const r = race.runners.find((x) => x.n === n)!
+        const res = race.result?.[i]
         return (
-          <li key={n} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-            <span className="w-6 text-center text-lg font-extrabold text-gold">{i + 1}</span>
+          <li key={n} className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-3">
+            <span className="w-5 text-center text-lg font-extrabold text-gold">{i + 1}</span>
             <Num n={n} />
             <Silk runner={r} size={42} />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-bold">{r.name}</span>
               <span className="block truncate text-sm text-muted-foreground">{r.jockey}</span>
+              {r.draw !== undefined && <span className="block text-xs text-muted-foreground">{tx('arr.draw', { n: r.draw })}</span>}
             </span>
+            {res && (
+              <span className="shrink-0 text-end">
+                <span className="block font-bold tabular-nums">
+                  <span className="sr-only">{tx('arr.time')}: </span>
+                  {formatRaceTime(res.time)}
+                </span>
+                {i > 0 && (
+                  <span className="block text-xs text-muted-foreground tabular-nums">
+                    <span className="sr-only">{tx('arr.gap')}: </span>
+                    {gapLabel(res.gap)}
+                  </span>
+                )}
+              </span>
+            )}
           </li>
         )
       })}

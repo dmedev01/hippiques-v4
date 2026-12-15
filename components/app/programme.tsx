@@ -11,6 +11,7 @@ import { useClock, useHref, useStore } from './store'
 import { Countdown, Loadable, RaceNumber, Skeleton, StateBlock, StatusBadge } from './ui'
 import { TicketCheck } from './ticket-check'
 import { Weather } from './weather'
+import { RaceGames } from './race-games'
 
 function NextRace() {
   const sec = useClock()
@@ -147,6 +148,7 @@ function MeetingBoard() {
                     <span className="block text-sm text-muted-foreground">
                       {r.time} · {t(`race.${r.discipline}` as 'race.trot')} · {r.distance} m · {r.runners.filter((x) => !x.nonRunner).length} {t('c.runners').toLowerCase()}
                     </span>
+                    <RaceGames race={r} />
                   </span>
                   <Countdown raceId={id} />
                 </Link>

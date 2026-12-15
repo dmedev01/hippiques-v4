@@ -6,7 +6,7 @@ import { GAMES, combinations, isOrdered, type GameId } from '@/lib/games'
 import type { Race } from '@/lib/mock'
 import { cn } from '@/lib/utils'
 import { useStore } from './store'
-import { GameIcon, GamePill, Silk, useGame } from './ui'
+import { GameChoice, Silk, useGame } from './ui'
 import { RunnerInfoButton } from './runner-sheet'
 
 export function BetBuilder({ race }: { race: Race }) {
@@ -62,39 +62,16 @@ export function BetBuilder({ race }: { race: Race }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-      <div className="flex flex-col gap-6">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="flex min-w-0 flex-col gap-6">
         <section aria-labelledby="step1">
           <h2 id="step1" className="mb-2 font-bold">
             {t('bet.step1')}
           </h2>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="step1">
-            {games.map((g) => {
-              const p = gameOf(g)
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  role="radio"
-                  aria-checked={g === game.id}
-                  onClick={() => pickGame(g)}
-                  aria-label={p.name}
-                  className={cn(
-                    'flex min-h-11 items-center justify-center rounded-xl border-2 px-2 py-1 text-sm font-semibold',
-                    g === game.id ? 'border-primary bg-primary/10 ring-2 ring-primary/30' : 'border-border bg-card hover:bg-muted',
-                  )}
-                >
-                  {p.image ? (
-                    <GamePill image={p.image} height={36} />
-                  ) : (
-                    <span className="inline-flex items-center gap-2 px-2">
-                      <GameIcon game={g} k={GAMES[g].k} ordered={isOrdered(GAMES[g], false)} placed={g.includes('place')} size={18} />
-                      {p.name}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
+          <div className="grid grid-cols-3 gap-x-1 gap-y-1 sm:grid-cols-4 lg:grid-cols-6" role="radiogroup" aria-labelledby="step1">
+            {games.map((g) => (
+              <GameChoice key={g} game={g} selected={g === game.id} onSelect={() => pickGame(g)} />
+            ))}
           </div>
           <p className="mt-2 text-sm text-muted-foreground">{t(`gd.${game.id}` as 'gd.tierce')}</p>
           {game.ordered === 'both' && (

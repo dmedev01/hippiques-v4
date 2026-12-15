@@ -17,6 +17,8 @@ export interface Runner {
   /** official silk image (PMU racing data); the drawn silk is the fallback */
   silkUrl?: string
   nonRunner?: boolean
+  /** Corde (stall/draw). Only set for races where a draw applies (flat). */
+  draw?: number
 }
 
 export interface Race {
@@ -35,6 +37,8 @@ export interface Race {
   runners: Runner[]
   games: GameId[]
   arrival?: number[]
+  /** Official finishing time (seconds) and margin to the horse ahead (lengths), aligned with `arrival`. Prototype values are mocked. */
+  result?: { time: number; gap: number }[]
   /** dividend multiples per base unit stake, by game */
   rapports?: Partial<Record<GameId, number[]>>
   tip: { base: number[]; outsiders: number[]; confidence: 'low' | 'medium' | 'high'; note: string }
@@ -131,10 +135,21 @@ const ALL: GameId[] = ['simple_gagnant', 'simple_place', 'couple_gagnant', 'coup
 const WITH_QUARTE: GameId[] = [...ALL, 'quarte']
 const WITH_QUINTE: GameId[] = [...WITH_QUARTE, 'quinte']
 
+function mockResult(seed: number, discipline: Discipline, distance: number) {
+  const r = rng(seed + 7)
+  let time = distance / (discipline === 'trot' ? 13.4 : 16.4)
+  return Array.from({ length: 5 }, (_, i) => {
+    const gap = i === 0 ? 0 : [0.1, 0.25, 0.5, 1, 1.5, 2][Math.floor(r() * 6)]
+    time += gap * 0.2
+    return { time: Math.round(time * 100) / 100, gap }
+  })
+}
+
 function build(meetingId: string, seeds: RaceSeed[]): Race[] {
   return seeds.map((s, idx) => {
     const seed = meetingId.charCodeAt(1) * 100 + s.num * 7 + idx
     const runners = makeRunners(seed, s.count, s.nonRunners)
+    if (s.discipline === 'flat') runners.forEach((ru, i) => (ru.draw = ((i + seed) % s.count) + 1))
     const conf = (['low', 'medium', 'high'] as const)[(seed + s.num) % 3]
     const finished = s.status === 'finished'
     const r = rng(seed + 99)
@@ -153,6 +168,7 @@ function build(meetingId: string, seeds: RaceSeed[]): Race[] {
       runners,
       games: s.games,
       arrival: finished ? pick(seed + 5, runners, 5) : undefined,
+      result: finished ? mockResult(seed, s.discipline, s.distance) : undefined,
       rapports: finished
         ? {
             simple_gagnant: [mult(2, 12)],

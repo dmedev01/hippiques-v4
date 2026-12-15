@@ -7,7 +7,8 @@ import { cn } from '@/lib/utils'
 import { getMeeting, getRace, type Race } from '@/lib/mock'
 import { BetBuilder } from './bet-builder'
 import { useHref, useRaceState, useStore } from './store'
-import { Countdown, Loadable, MeetingName, RaceNumber, Skeleton, StateBlock, StatusBadge, useGame } from './ui'
+import { Countdown, GameLogo, Loadable, MeetingName, RaceNumber, Skeleton, StateBlock, StatusBadge, useGame } from './ui'
+import { rapportRows, referenceStake } from '@/lib/rapports'
 import { ArrivalPanel, RunnerList, TipsPanel } from './race-tabs'
 
 export function Arrival({ race }: { race: Race }) {
@@ -29,28 +30,57 @@ export function Arrival({ race }: { race: Race }) {
   )
 }
 
+const CATEGORY_KEY = { win: 'rap.win', place: 'rap.place', order: 'rap.order', disorder: 'rap.disorder' } as const
+
+function Combo({ numbers, ordered }: { numbers: number[]; ordered: boolean }) {
+  return (
+    <span className="flex flex-wrap items-center gap-1">
+      {numbers.map((n, i) => (
+        <span key={`${n}-${i}`} className="flex items-center gap-1">
+          {i > 0 && ordered && <ChevronRight className="size-3 text-muted-foreground rtl:rotate-180" aria-hidden />}
+          <span className="flex size-6 items-center justify-center rounded bg-primary text-xs font-bold tabular-nums text-primary-foreground">{n}</span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
 export function Rapports({ race }: { race: Race }) {
-  const { t, fmt, tenant } = useStore()
-  const gameOf = useGame()
-  const unit = tenant.stake.presets[0]
-  const { tx } = useStore()
+  const { t, fmt, tenant, tx } = useStore()
   if (!race.rapports) return null
+  const games = race.games.filter((g) => tenant.games.includes(g))
   return (
     <div>
-      <h3 className="mb-1 font-bold">{t('res.rapports')}</h3>
-      <p className="mb-3 text-sm text-muted-foreground">{t('res.perStake', { u: fmt(unit) })}</p>
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {race.games
-          .filter((g) => tenant.games.includes(g))
-          .map((g) => {
-            const v = race.rapports?.[g]
-            return (
-              <li key={g} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-                <span className="font-semibold">{gameOf(g).name}</span>
-                <span className="tabular-nums">{v ? v.map((m) => fmt(Math.round(m * unit))).join(' · ') : t('res.noRapport')}</span>
-              </li>
-            )
-          })}
+      <h3 className="mb-1 font-bold">{tx('rap.title')}</h3>
+      <p className="mb-3 text-sm text-muted-foreground">{tx('rap.intro', { stake: fmt(referenceStake(games[0], tenant.stake.presets[0])) })}</p>
+      <ul className="grid gap-3 md:grid-cols-2">
+        {games.map((g) => {
+          const rows = rapportRows(race, g)
+          const stake = referenceStake(g, tenant.stake.presets[0])
+          return (
+            <li key={g} className="rounded-xl border border-border bg-card p-3">
+              <div className="mb-2 flex items-center justify-between gap-2 border-b border-border pb-2">
+                <span className="w-28"><GameLogo game={g} height={26} /></span>
+                <span className="text-xs text-muted-foreground tabular-nums">{tx('rap.stake', { stake: fmt(stake) })}</span>
+              </div>
+              {rows.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t('res.noRapport')}</p>
+              ) : (
+                <dl className="flex flex-col gap-2">
+                  {rows.map((row, i) => (
+                    <div key={i} className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <dt className="text-xs font-semibold text-muted-foreground">{tx(CATEGORY_KEY[row.category])}</dt>
+                        <dd><Combo numbers={row.combo} ordered={row.category === 'order'} /></dd>
+                      </div>
+                      <span className="shrink-0 font-bold tabular-nums">{fmt(Math.round(row.mult * stake))}</span>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </li>
+          )
+        })}
       </ul>
     </div>
   )
