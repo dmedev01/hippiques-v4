@@ -1,4 +1,21 @@
-import { normalizeDiscipline } from '@/lib/discipline'
+'use client'
+
+import { useState } from 'react'
+import { cn } from '@/lib/utils'
+import { normalizeDiscipline, type DisciplineKey } from '@/lib/discipline'
+
+/** Same source and version pin the PMU front-end uses for discipline artwork. */
+const ICON_BASE = 'https://pmuc-bucket.nyc3.digitaloceanspaces.com'
+const ICON_VERSION = '0.0.0-6f8f221'
+
+const REMOTE_NAME: Partial<Record<DisciplineKey, string>> = {
+  flat: 'plat',
+  trot: 'trot',
+  harness: 'attele',
+  mounted: 'monte',
+  hurdles: 'haies',
+  steeplechase: 'steeple',
+}
 
 const PATHS: Record<string, React.ReactNode> = {
   // Speed lines over an open track
@@ -49,6 +66,24 @@ const PATHS: Record<string, React.ReactNode> = {
 }
 
 export function DisciplineIcon({ code, className }: { code?: string | null; className?: string }) {
+  const key = normalizeDiscipline(code)
+  const remote = REMOTE_NAME[key]
+  const [failed, setFailed] = useState(false)
+
+  if (remote && !failed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={`${ICON_BASE}/${remote}.svg?v=${ICON_VERSION}`}
+        alt=""
+        aria-hidden
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+        className={cn('object-contain dark:invert', className)}
+      />
+    )
+  }
   return (
     <svg
       viewBox="0 0 24 24"
@@ -60,7 +95,7 @@ export function DisciplineIcon({ code, className }: { code?: string | null; clas
       className={className}
       aria-hidden
     >
-      {PATHS[normalizeDiscipline(code)]}
+      {PATHS[key]}
     </svg>
   )
 }
