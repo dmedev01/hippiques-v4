@@ -10,6 +10,7 @@ import { longDate } from '@/lib/format'
 import { useClock, useHref, useStore } from './store'
 import { Countdown, Loadable, RaceNumber, Skeleton, StateBlock, StatusBadge } from './ui'
 import { TicketCheck } from './ticket-check'
+import { Weather } from './weather'
 
 function NextRace() {
   const sec = useClock()
@@ -132,9 +133,7 @@ function MeetingBoard() {
           <h3 id="meeting-title" className="text-lg font-bold">
             {m.id} · {m.venue}
           </h3>
-          <p className="text-sm text-muted-foreground">
-            {t('prog.going')}: {m.going}
-          </p>
+          <Weather meeting={m} />
         </div>
         <ul className="grid gap-2 md:grid-cols-2">
           {m.raceIds.map((id) => {

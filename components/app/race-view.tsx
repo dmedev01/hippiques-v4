@@ -129,11 +129,11 @@ export function RaceView({ race }: { race: Race }) {
         <div className="flex flex-wrap items-center gap-3">
           <RaceNumber race={race} />
           <StatusBadge status={status} />
-          <Countdown raceId={race.id} className="ms-auto" />
+          {status === 'open' && <Countdown raceId={race.id} className="ms-auto" />}
         </div>
         <h1 className="mt-3 text-balance text-2xl font-bold md:text-3xl">{race.name}</h1>
         <p className="mt-1 text-muted-foreground">
-          {meeting && <MeetingName venue={meeting.venue} compact />} · {t('race.off', { time: race.time })} · {t(`race.${race.discipline}` as 'race.trot')} · {race.distance} m · {t('race.prize')} {fmt(race.prize * 1000)}
+          {meeting && <MeetingName venue={meeting.venue} compact />} · {t('race.off', { time: race.time })} · {t(`race.${race.discipline}` as 'race.trot')} · {race.distance} m · {t('race.prize')} {fmt(race.prize * 1000)}{meeting && ` · ${t('prog.going')}: ${meeting.going}`}
         </p>
       </header>
 
@@ -175,7 +175,7 @@ export function RaceView({ race }: { race: Race }) {
               <BetBuilder key={`${race.id}-${locale}-${user ? 1 : 0}`} race={race} />
             ) : (
               <div className="flex flex-col gap-4">
-                <StateBlock kind={status === 'finished' ? 'empty' : 'suspended'} title={t(`status.${status}` as 'status.open')} text={note} />
+                <StateBlock kind={status === 'finished' ? 'empty' : 'suspended'} title={status === 'finished' ? tx('race.resultsReady') : t(`status.${status}` as 'status.open')} text={note} />
                 <RunnerList race={race} />
               </div>
             ))}

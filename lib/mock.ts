@@ -45,6 +45,8 @@ export interface Meeting {
   venue: string
   country: string
   going: string
+  /** Mock forecast for the venue and meeting date. Production: venue-coordinate weather API (see components/app/weather.tsx). */
+  weather: { kind: 'sun' | 'partly' | 'cloud' | 'rain'; temp: number; rain?: number }
   raceIds: string[]
 }
 
@@ -190,8 +192,8 @@ const R2 = build('R2', [
 export const RACES: Race[] = [...R1, ...R2]
 
 export const MEETINGS: Meeting[] = [
-  { id: 'R1', venue: 'Vincennes', country: 'FR', going: 'Good', raceIds: R1.map((r) => r.id) },
-  { id: 'R2', venue: 'Cagnes-sur-Mer', country: 'FR', going: 'Soft', raceIds: R2.map((r) => r.id) },
+  { id: 'R1', venue: 'Vincennes', country: 'FR', going: 'Good', weather: { kind: 'partly', temp: 11 }, raceIds: R1.map((r) => r.id) },
+  { id: 'R2', venue: 'Cagnes-sur-Mer', country: 'FR', going: 'Soft', weather: { kind: 'rain', temp: 14, rain: 60 }, raceIds: R2.map((r) => r.id) },
 ]
 
 export const getRace = (id: string) => RACES.find((r) => r.id === id)
