@@ -42,44 +42,54 @@ function DateBar({ offset, setOffset }: { offset: number; setOffset: (n: number)
     d.setDate(d.getDate() + n)
     return d
   }
-  const short = (n: number) => day(n).toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit' })
   const iso = (n: number) => {
     const d = day(n)
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   }
-  const quick = [-1, 0, 1, 2, 3]
-  const label = (n: number) => (n === -1 ? tx('date.yesterday') : n === 0 ? tx('date.today') : n === 1 ? tx('date.tomorrow') : short(n).split(' ')[0])
+  const full = day(offset).toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })
+  const quick = [
+    { n: -1, label: tx('date.yesterday') },
+    { n: 0, label: tx('date.today') },
+    { n: 1, label: tx('date.tomorrow') },
+  ]
+  const arrow = 'flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card hover:bg-muted'
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div role="group" aria-label={tx('date.pick')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
-        {quick.map((n) => (
-          <button key={n} type="button" aria-pressed={offset === n} onClick={() => setOffset(n)} className={cn('flex min-h-14 min-w-20 shrink-0 flex-col items-center justify-center rounded-xl border px-3 text-sm', offset === n ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-muted')}>
-            <span className="text-xs font-semibold uppercase tracking-wide opacity-80">{label(n)}</span>
-            <span className="font-bold tabular-nums">{short(n).replace(/^\S+\s/, '')}</span>
-          </button>
-        ))}
-      </div>
+    <div className="flex flex-col gap-2 md:max-w-xl">
       <div className="flex items-center gap-2">
-        <button type="button" onClick={() => setOffset(offset - 1)} aria-label={tx('date.prev')} className="flex size-11 items-center justify-center rounded-lg border border-border bg-card hover:bg-muted">
+        <button type="button" onClick={() => setOffset(offset - 1)} aria-label={tx('date.prev')} className={arrow}>
           <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden />
         </button>
-        <label className="relative flex min-h-11 flex-1 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold md:flex-none">
-          <CalendarDays className="size-4 text-primary" aria-hidden />
+        <label className="relative flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold focus-within:ring-2 focus-within:ring-ring">
+          <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden />
+          <span className="truncate tabular-nums first-letter:uppercase">{full}</span>
           <span className="sr-only">{tx('date.pick')}</span>
           <input
             type="date"
             value={iso(offset)}
+            onClick={(e) => e.currentTarget.showPicker?.()}
             onChange={(e) => {
               if (!e.target.value) return
-              const diff = Math.round((new Date(e.target.value + 'T12:00:00').getTime() - new Date(iso(0) + 'T12:00:00').getTime()) / 86400000)
-              setOffset(diff)
+              setOffset(Math.round((new Date(e.target.value + 'T12:00:00').getTime() - new Date(iso(0) + 'T12:00:00').getTime()) / 86400000))
             }}
-            className="min-h-10 w-full bg-transparent tabular-nums"
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
           />
         </label>
-        <button type="button" onClick={() => setOffset(offset + 1)} aria-label={tx('date.next')} className="flex size-11 items-center justify-center rounded-lg border border-border bg-card hover:bg-muted">
+        <button type="button" onClick={() => setOffset(offset + 1)} aria-label={tx('date.next')} className={arrow}>
           <ChevronRight className="size-5 rtl:rotate-180" aria-hidden />
         </button>
+      </div>
+      <div role="group" aria-label={tx('date.pick')} className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
+        {quick.map(({ n, label }) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={offset === n}
+            onClick={() => setOffset(n)}
+            className={cn('min-h-10 truncate rounded-lg px-2 text-sm font-semibold', offset === n ? 'bg-primary text-primary-foreground shadow-sm' : 'hover:bg-card')}
+          >
+            {label}
+          </button>
+        ))}
       </div>
     </div>
   )
