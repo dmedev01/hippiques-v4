@@ -111,17 +111,14 @@ export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: 
               const idx = picks.indexOf(r.n)
               const on = idx >= 0
               return (
-                <li key={r.n} className="flex flex-col gap-1 rounded-xl">
-                  <div className="flex items-stretch gap-1">
+                <li key={r.n} className={cn('overflow-hidden rounded-xl border transition-colors', on ? 'border-primary bg-accent' : 'border-border bg-card', r.nonRunner && 'opacity-50')}>
+                  <div className="flex items-stretch">
                   <button
                     type="button"
                     disabled={r.nonRunner}
                     aria-pressed={on}
                     onClick={() => toggle(r.n)}
-                    className={cn(
-                      'flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl border p-2 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-                      on ? 'border-primary bg-accent' : 'border-border bg-card hover:bg-muted',
-                    )}
+                    className="flex min-h-14 min-w-0 flex-1 items-center gap-3 p-2 text-start transition-colors hover:bg-muted/60 disabled:cursor-not-allowed"
                   >
                     <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg text-lg font-extrabold tabular-nums', on ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                       {r.n}
@@ -143,9 +140,11 @@ export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: 
                     </span>
                     {on && ordered && <span className="flex size-7 items-center justify-center rounded-full bg-gold text-sm font-bold text-background">{idx + 1}</span>}
                   </button>
-                  <RunnerInfoToggle runner={r} open={opened === r.n} onToggle={() => setOpened(opened === r.n ? null : r.n)} id={`rd-${r.n}`} className="self-center" />
+                  <RunnerInfoToggle runner={r} open={opened === r.n} onToggle={() => setOpened(opened === r.n ? null : r.n)} id={`rd-${r.n}`} className="my-2 me-1 self-center" />
                   </div>
-                  <RunnerDetails runner={r} open={opened === r.n} id={`rd-${r.n}`} onOpenPerf={onOpenPerf} />
+                  <div className="px-3 pb-1">
+                    <RunnerDetails runner={r} open={opened === r.n} id={`rd-${r.n}`} onOpenPerf={onOpenPerf} />
+                  </div>
                 </li>
               )
             })}
