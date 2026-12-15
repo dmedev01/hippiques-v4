@@ -158,12 +158,12 @@ export function Programme({ compact }: { compact?: boolean }) {
       {!compact && (
         <section className="relative isolate overflow-hidden rounded-2xl">
           <Image src="/images/hero-track.png" alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="-z-10 object-cover" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+          <div className="hero-scrim absolute inset-0 -z-10" />
           <div className="flex min-h-64 flex-col justify-end gap-4 p-4 md:min-h-80 md:p-8">
-            <div className="text-white">
-              <p className="text-sm font-semibold opacity-90">{longDate(new Date(), locale)}</p>
+            <div className="hero-text">
+              <p className="text-sm font-semibold">{longDate(new Date(), locale)}</p>
               <h1 className="text-balance text-3xl font-extrabold md:text-5xl">{t('prog.title')}</h1>
-              <p className="mt-1 opacity-90">{t('prog.counts', { m: MEETINGS.length, r: RACES.length })}</p>
+              <p className="mt-1 font-medium">{t('prog.counts', { m: MEETINGS.length, r: RACES.length })}</p>
             </div>
             <NextRace />
           </div>

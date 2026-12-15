@@ -43,6 +43,8 @@
   --popover-foreground: oklch(0.22 0.02 160);
   --primary: oklch(0.4 0.09 160);
   --primary-foreground: oklch(0.985 0.004 95);
+  --hero-scrim: color-mix(in oklab, var(--primary) 28%, black);
+  --hero-foreground: oklch(0.99 0.003 95);
   --secondary: oklch(0.955 0.008 100);
   --secondary-foreground: oklch(0.25 0.02 160);
   --muted: oklch(0.955 0.006 95);
@@ -142,3 +144,16 @@ dialog[open].sheet::backdrop, dialog[open].drawer::backdrop { animation: backdro
 dialog[open].drawer { animation: drawer-in 0.22s ease-out; }
 [dir='rtl'] dialog[open].drawer { animation-name: drawer-in-rtl; }
 @media (min-width: 768px) { dialog[open].sheet { animation-name: sheet-pop; } }
+
+.hero-scrim {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--hero-scrim) 78%, transparent) 0%,
+    color-mix(in oklab, var(--hero-scrim) 70%, transparent) 55%,
+    color-mix(in oklab, var(--hero-scrim) 45%, transparent) 100%
+  );
+}
+.hero-text {
+  color: var(--hero-foreground);
+  text-shadow: 0 1px 2px color-mix(in oklab, var(--hero-scrim) 70%, transparent);
+}
