@@ -5,7 +5,7 @@ import type { Race, Runner } from '@/lib/mock'
 import { useStore } from './store'
 import { Silk, StateBlock } from './ui'
 import { formatRaceTime } from '@/lib/format'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { FormChips, RunnerDetails, RunnerInfoToggle } from './runner-sheet'
 
 function Num({ n, nr }: { n: number; nr?: boolean }) {
@@ -15,9 +15,17 @@ function Num({ n, nr }: { n: number; nr?: boolean }) {
 }
 
 /** Mobile: one card per runner. From md: a table. Both show casaque, number, name and last results. */
-export function RunnerList({ race, detailed }: { race: Race; detailed?: boolean }) {
+export function RunnerList({ race, detailed, focus, onOpenPerf }: { race: Race; detailed?: boolean; focus?: number | null; onOpenPerf?: (n: number) => void }) {
   const { tx } = useStore()
-  const [opened, setOpened] = useState<number | null>(null)
+  const [opened, setOpened] = useState<number | null>(focus ?? null)
+  useEffect(() => {
+    if (focus == null) return
+    setOpened(focus)
+    const rows = [`rd-m-${focus}`, `rd-d-${focus}`].map((i) => document.getElementById(i)?.closest('li,tr') as HTMLElement | null)
+    const row = rows.find((el) => el && el.getClientRects().length > 0)
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    row?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' })
+  }, [focus])
   const toggle = (n: number) => setOpened((o) => (o === n ? null : n))
   const row = (r: Runner) => (
     <>
@@ -48,7 +56,7 @@ export function RunnerList({ race, detailed }: { race: Race; detailed?: boolean 
               </span>
             </div>
             {detailed && <p className="mt-2 text-sm text-muted-foreground">{tx('run.wins', { w: r.wins, r: r.runs })}</p>}
-            <RunnerDetails runner={r} open={opened === r.n} id={`rd-m-${r.n}`} />
+            <RunnerDetails runner={r} open={opened === r.n} id={`rd-m-${r.n}`} onOpenPerf={onOpenPerf} />
           </li>
         ))}
       </ul>
@@ -88,7 +96,7 @@ export function RunnerList({ race, detailed }: { race: Race; detailed?: boolean 
               </tr>
               <tr>
                 <td colSpan={detailed ? 9 : 8} className="p-0 px-3">
-                  <RunnerDetails runner={r} open={opened === r.n} id={`rd-d-${r.n}`} />
+                  <RunnerDetails runner={r} open={opened === r.n} id={`rd-d-${r.n}`} onOpenPerf={onOpenPerf} />
                 </td>
               </tr>
               </Fragment>

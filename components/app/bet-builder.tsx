@@ -9,7 +9,7 @@ import { useStore } from './store'
 import { GameChoice, Silk, useGame } from './ui'
 import { RunnerDetails, RunnerInfoToggle } from './runner-sheet'
 
-export function BetBuilder({ race }: { race: Race }) {
+export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: number) => void }) {
   const { t, tenant, fmt, addTicket, setSlipOpen } = useStore()
   const gameOf = useGame()
   const games = race.games.filter((g) => tenant.games.includes(g))
@@ -145,7 +145,7 @@ export function BetBuilder({ race }: { race: Race }) {
                   </button>
                   <RunnerInfoToggle runner={r} open={opened === r.n} onToggle={() => setOpened(opened === r.n ? null : r.n)} id={`rd-${r.n}`} className="self-center" />
                   </div>
-                  <RunnerDetails runner={r} open={opened === r.n} id={`rd-${r.n}`} />
+                  <RunnerDetails runner={r} open={opened === r.n} id={`rd-${r.n}`} onOpenPerf={onOpenPerf} />
                 </li>
               )
             })}

@@ -11,6 +11,7 @@ import { useHref, useRaceState, useStore } from './store'
 import { Countdown, GameLogo, Loadable, MeetingName, RaceNumber, Skeleton, StateBlock, StatusBadge, useGame } from './ui'
 import { rapportRows, referenceStake } from '@/lib/rapports'
 import { ArrivalPanel, RunnerList, TipsPanel } from './race-tabs'
+import { PerformanceBoard } from './performances'
 
 export function Arrival({ race }: { race: Race }) {
   const { t } = useStore()
@@ -113,6 +114,11 @@ export function RaceView({ race }: { race: Race }) {
   const prev = at > 0 ? getRace(ids[at - 1]) : undefined
   const next = at >= 0 && at < ids.length - 1 ? getRace(ids[at + 1]) : undefined
   const [tab, setTab] = useState<Tab>('runners')
+  const [focus, setFocus] = useState<number | null>(null)
+  const openPerf = (n: number) => {
+    setFocus(n)
+    setTab('perf')
+  }
   const refs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
   const note = {
     suspended: t('race.suspendedNote'),
@@ -202,15 +208,15 @@ export function RaceView({ race }: { race: Race }) {
         >
           {tab === 'runners' &&
             (status === 'open' ? (
-              <BetBuilder key={`${race.id}-${locale}-${user ? 1 : 0}`} race={race} />
+              <BetBuilder key={`${race.id}-${locale}-${user ? 1 : 0}`} race={race} onOpenPerf={openPerf} />
             ) : (
               <div className="flex flex-col gap-4">
                 <StateBlock kind={status === 'finished' ? 'empty' : 'suspended'} title={status === 'finished' ? tx('race.resultsReady') : t(`status.${status}` as 'status.open')} text={note} />
-                <RunnerList race={race} />
+                <RunnerList race={race} onOpenPerf={openPerf} />
               </div>
             ))}
           {tab === 'tips' && <TipsPanel race={race} />}
-          {tab === 'perf' && <RunnerList race={race} detailed />}
+          {tab === 'perf' && <PerformanceBoard race={race} focus={focus} onFocus={setFocus} />}
           {tab === 'arrival' && <ArrivalPanel race={race} status={status} />}
           {tab === 'rapports' && <RapportsPanel race={race} />}
         </Loadable>
