@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import type { Race, Runner } from '@/lib/mock'
 import { useStore } from './store'
 import { Silk, StateBlock } from './ui'
+import { Heart } from 'lucide-react'
 import { formatRaceTime } from '@/lib/format'
 import { Fragment, useEffect, useState } from 'react'
 import { FormChips, RunnerDetails, RunnerInfoToggle } from './runner-sheet'
@@ -130,7 +131,10 @@ export function TipsPanel({ race }: { race: Race }) {
   )
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-lg font-bold">{tx('tips.title')}</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <h2 className="text-lg font-bold">{tx('tips.title')}</h2>
+        {race.tip.updatedAt && <p className="text-sm text-muted-foreground">{tx('ana.updated', { time: race.tip.updatedAt })}</p>}
+      </div>
       <p className="max-w-prose text-muted-foreground">{race.tip.note}</p>
       <p className="text-sm font-semibold">
         {t('pred.confidence')}: {t(`pred.${race.tip.confidence}` as 'pred.low')}
@@ -139,6 +143,31 @@ export function TipsPanel({ race }: { race: Race }) {
         {group(tx('tips.base'), race.tip.base)}
         {group(tx('tips.outsiders'), race.tip.outsiders)}
       </div>
+      {race.tip.ratings && race.tip.ratings.length > 0 && (
+        <section aria-labelledby={`ratings-${race.id}`}>
+          <h3 id={`ratings-${race.id}`} className="mb-2 font-bold">{tx('tips.ratings')}</h3>
+          <ul className="flex flex-col gap-2">
+            {race.tip.ratings.map((rt) => {
+              const r = name(rt.n)
+              if (!r) return null
+              return (
+                <li key={rt.n} className="rounded-xl border border-border bg-card p-3">
+                  <div className="flex items-center gap-3">
+                    <Num n={rt.n} nr={r.nonRunner} />
+                    <span className="min-w-0 flex-1 truncate font-semibold">{r.name}</span>
+                    <span role="img" aria-label={tx('tips.hearts', { n: rt.hearts })} className="flex shrink-0 gap-0.5 text-gold">
+                      {Array.from({ length: 5 }, (_, i) => (
+                        <Heart key={i} aria-hidden className={cn('size-4', i < rt.hearts ? 'fill-current' : 'text-border')} />
+                      ))}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm text-muted-foreground">{rt.note}</p>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
       <p className="text-sm text-muted-foreground">{tx('tips.disclaimer')}</p>
     </div>
   )
@@ -150,7 +179,11 @@ export function ArrivalPanel({ race, status }: { race: Race; status: string }) {
   const gapLabel = (g: number) => (g <= 0.1 ? tx('arr.head') : g <= 0.25 ? tx('arr.neck') : `+ ${nf.format(g)} ${tx('arr.len')}`)
   if (status === 'cancelled') return <StateBlock kind="suspended" title={t('status.cancelled')} text={tx('arr.noneCancelled')} />
   if (!race.arrival) return <StateBlock kind="empty" title={t('race.arrival')} text={tx('arr.none')} />
+  const disq = race.disqualified ?? []
+  const nonRunners = race.runners.filter((x) => x.nonRunner)
   return (
+    <div className="flex flex-col gap-4">
+    <h2 className="text-lg font-bold">{tx('arr.final')}</h2>
     <ol className="flex flex-col gap-2" aria-label={t('race.arrival')}>
       {race.arrival.map((n, i) => {
         const r = race.runners.find((x) => x.n === n)!
@@ -162,6 +195,7 @@ export function ArrivalPanel({ race, status }: { race: Race; status: string }) {
             <Silk runner={r} size={42} />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-bold">{r.name}</span>
+              {disq.includes(n) && <span className="mt-0.5 inline-block rounded bg-destructive/10 px-1.5 text-xs font-semibold text-destructive">{tx('arr.disq')}</span>}
               <span className="block truncate text-sm text-muted-foreground">{r.jockey}</span>
               {r.draw !== undefined && <span className="block text-xs text-muted-foreground">{tx('arr.draw', { n: r.draw })}</span>}
             </span>
@@ -183,5 +217,20 @@ export function ArrivalPanel({ race, status }: { race: Race; status: string }) {
         )
       })}
     </ol>
+    {nonRunners.length > 0 && (
+      <p className="text-sm text-muted-foreground">
+        <span className="font-semibold text-foreground">{tx('arr.nonRunners')}:</span> {nonRunners.map((x) => `${x.n} ${x.name}`).join(' · ')}
+      </p>
+    )}
+    {race.analysis && (
+      <section aria-labelledby={`ana-${race.id}`} className="rounded-xl bg-muted p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 id={`ana-${race.id}`} className="font-bold">{tx('ana.title')}</h3>
+          <p className="text-sm text-muted-foreground">{tx('ana.updated', { time: race.analysis.updatedAt })}</p>
+        </div>
+        <p className="mt-2 max-w-prose text-pretty">{race.analysis.text}</p>
+      </section>
+    )}
+    </div>
   )
 }

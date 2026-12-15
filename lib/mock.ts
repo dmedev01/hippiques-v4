@@ -21,6 +21,8 @@ export interface Runner {
   odds?: number
   /** Corde (stall/draw). Only set for races where a draw applies (flat). */
   draw?: number
+  sex?: 'male' | 'female' | 'gelding'
+  blinkers?: 'yes' | 'australian' | 'none'
 }
 
 export interface Race {
@@ -43,7 +45,21 @@ export interface Race {
   result?: { time: number; gap: number }[]
   /** dividend multiples per base unit stake, by game */
   rapports?: Partial<Record<GameId, number[]>>
-  tip: { base: number[]; outsiders: number[]; confidence: 'low' | 'medium' | 'high'; note: string }
+  /** Post-race editorial analysis. Shown in the Arrivée tab only when published. */
+  analysis?: { text: string; updatedAt: string }
+  /** Runner numbers disqualified after the finish (still listed in `arrival`). */
+  disqualified?: number[]
+  /** Time the confirmed dividends were published (HH:mm). */
+  rapportsAt?: string
+  tip: {
+    base: number[]
+    outsiders: number[]
+    confidence: 'low' | 'medium' | 'high'
+    note: string
+    updatedAt?: string
+    /** Per-runner editorial rating (1 to 5) with a short note; shown only when published. */
+    ratings?: { n: number; hearts: number; note: string }[]
+  }
 }
 
 export interface Meeting {
@@ -98,6 +114,7 @@ function makeRunners(seed: number, count: number, nonRunners: number[] = []): Ru
       silk: SILKS[(i + seed) % SILKS.length],
       silkUrl: `https://assets.racingdata.pmu.fr/silks/20261213/ARG/${(seed % 5) + 1}/20261213-ARG-${(seed % 5) + 1}-${i + 1}.png`,
       nonRunner: nonRunners.includes(i + 1),
+      sex: (['male', 'female', 'gelding'] as const)[Math.floor(r() * 3)],
       odds: Math.round((2 + rng(seed * 31 + i)() * 38) * 10) / 10,
     }
   })
@@ -119,6 +136,14 @@ const NOTES: Record<'low' | 'medium' | 'high', string> = {
   medium: 'An open race. Two or three runners stand out, but the going could change the order.',
   low: 'Hard to separate. A wide field with several unexposed runners, so cover your selections.',
 }
+
+const RATING_NOTES = [
+  'Won its last two starts and is drawn well. The clear pick on form.',
+  'Consistent placer, has run well at this distance.',
+  'Needs a fast pace to come into it, but is dangerous on the day.',
+]
+const ANALYSIS =
+  'Led from the start and kept a steady tempo, which discouraged challengers. The favourite was caught wide on the final bend and could not make up the ground. The going suited front-runners.'
 
 interface RaceSeed {
   num: number
@@ -189,7 +214,15 @@ function build(meetingId: string, seeds: RaceSeed[]): Race[] {
         outsiders: pick(seed + 2, runners, 2),
         confidence: conf,
         note: NOTES[conf],
+        updatedAt: s.status === 'open' && s.num % 2 === 1 ? s.time.replace(/^(\d+)/, (h) => String(Math.max(0, +h - 2)).padStart(2, '0')) : undefined,
+        ratings:
+          s.status === 'open' && s.num % 2 === 1
+            ? pick(seed + 3, runners, 3).map((n, k) => ({ n, hearts: 5 - k, note: RATING_NOTES[k] }))
+            : undefined,
       },
+      analysis: finished && s.num % 2 === 1 ? { text: ANALYSIS, updatedAt: s.time.replace(/^(\d+):(\d+)/, (_, h, m) => `${h}:${String(Math.min(59, +m + 12)).padStart(2, '0')}`) } : undefined,
+      disqualified: finished && s.num === 1 && meetingId === 'R1' ? [pick(seed + 5, runners, 5)[1]] : undefined,
+      rapportsAt: finished ? s.time.replace(/^(\d+):(\d+)/, (_, h, m) => `${h}:${String(Math.min(59, +m + 20)).padStart(2, '0')}`) : undefined,
     }
   })
 }

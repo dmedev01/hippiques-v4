@@ -54,6 +54,7 @@ export function Rapports({ race }: { race: Race }) {
   return (
     <div>
       <h3 className="mb-1 font-bold">{tx('rap.title')}</h3>
+      {race.rapportsAt && <p className="mb-1 text-sm font-semibold">{tx('rap.oddsAt', { time: race.rapportsAt })}</p>}
       <p className="mb-3 text-sm text-muted-foreground">{tx('rap.intro', { stake: fmt(referenceStake(games[0], tenant.stake.presets[0])) })}</p>
       <ul className="grid gap-3 md:grid-cols-2">
         {games.map((g) => {

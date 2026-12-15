@@ -43,6 +43,8 @@ export function RunnerFacts({ runner }: { runner: Runner }) {
           {runner.draw !== undefined && <Field label={tx('run.draw')} value={runner.draw} />}
           <Field label={tx('run.jockey')} value={runner.jockey} />
           <Field label={tx('run.trainer')} value={runner.trainer} />
+          {runner.sex && <Field label={tx('det.sex')} value={tx(`sex.${runner.sex}` as 'sex.male')} />}
+          {runner.blinkers && <Field label={tx('det.blinkers')} value={tx(`blk.${runner.blinkers}` as 'blk.yes')} />}
           <Field label={tx('det.owner')} />
         </dl>
       </section>
