@@ -19,17 +19,17 @@ export function RaceGames({ race }: { race: Race }) {
   if (games.length === 0) return null
   const hasQuinte = games.includes('quinte')
   return (
-    <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
       {hasQuinte && (
-        <span className="rounded bg-gold/20 px-1.5 py-0.5 text-[0.6875rem] font-bold uppercase text-foreground" title={tx('race.quinte')}>
+        <span className="rounded bg-gold/20 px-1 text-[0.6875rem] leading-4 font-bold uppercase text-foreground" title={tx('race.quinte')}>
           {gameOf('quinte').name}
         </span>
       )}
       {games
         .filter((g) => g !== 'quinte')
         .map((g) => (
-          <span key={g} className="w-14" title={gameOf(g).name}>
-            <GameLogo game={g} height={18} showName={false} />
+          <span key={g} className="w-12" title={gameOf(g).name}>
+            <GameLogo game={g} height={16} showName={false} />
           </span>
         ))}
     </span>

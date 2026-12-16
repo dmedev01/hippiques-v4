@@ -141,14 +141,16 @@ function MeetingBoard() {
             const r = getRace(id)!
             return (
               <li key={id}>
-                <Link href={href(`/course/${id}`)} className="flex min-h-20 items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:bg-muted">
+                <Link href={href(`/course/${id}`)} className="flex items-start gap-2.5 rounded-xl border border-border bg-card px-3 py-2.5 transition-colors hover:bg-muted">
                   <RaceNumber race={r} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{r.name}</span>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 truncate font-semibold">{r.name}</span>
+                      <Countdown raceId={id} />
+                    </span>
                     <RaceMeta race={r} compact className="mt-1" />
                     <RaceGames race={r} />
                   </span>
-                  <Countdown raceId={id} />
                 </Link>
               </li>
             )

@@ -9,9 +9,9 @@ import { formatRaceTime } from '@/lib/format'
 import { Fragment, useEffect, useState } from 'react'
 import { FormChips, RunnerDetails, RunnerInfoToggle } from './runner-sheet'
 
-function Num({ n, nr }: { n: number; nr?: boolean }) {
+function Num({ n, nr, compact }: { n: number; nr?: boolean; compact?: boolean }) {
   return (
-    <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-md text-sm font-bold tabular-nums', nr ? 'bg-muted text-muted-foreground line-through' : 'bg-primary text-primary-foreground')}>{n}</span>
+    <span className={cn('flex shrink-0 items-center justify-center rounded-md font-bold tabular-nums', compact ? 'h-6 min-w-8 px-1 text-xs' : 'size-9 text-sm', nr ? 'bg-muted text-muted-foreground line-through' : 'bg-primary text-primary-foreground')}>{n}</span>
   )
 }
 
@@ -34,13 +34,19 @@ export function RunnerList({ race, detailed, focus, onOpenPerf }: { race: Race; 
       <Silk runner={r} size={42} />
     </>
   )
+  const stack = (r: Runner) => (
+    <div className="flex w-10 shrink-0 flex-col items-center gap-1">
+      <Num n={r.n} nr={r.nonRunner} compact />
+      <Silk runner={r} size={36} />
+    </div>
+  )
   return (
     <div>
       <ul className="flex flex-col gap-2 md:hidden">
         {race.runners.map((r) => (
-          <li key={r.n} className={cn('rounded-xl border border-border bg-card p-3', r.nonRunner && 'opacity-60')}>
-            <div className="flex items-center gap-3">
-              {row(r)}
+          <li key={r.n} className={cn('rounded-xl border border-border bg-card p-2.5', r.nonRunner && 'opacity-60')}>
+            <div className="flex items-center gap-2.5">
+              {stack(r)}
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{r.name}</p>
                 <p className="truncate text-sm text-muted-foreground">

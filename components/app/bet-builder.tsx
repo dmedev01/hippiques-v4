@@ -205,8 +205,10 @@ export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: 
               const on = champ ? isBase || isAssoc : idx >= 0
               const info = (
                 <>
-                  <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg text-lg font-extrabold tabular-nums', on ? 'bg-primary text-primary-foreground' : 'bg-muted')}>{r.n}</span>
-                  <Silk runner={r} />
+                  <span className="flex shrink-0 flex-col items-center gap-1 sm:flex-row sm:gap-3">
+                    <span className={cn('flex h-6 min-w-8 items-center justify-center rounded-md px-1 text-sm font-extrabold tabular-nums sm:size-10 sm:rounded-lg sm:text-lg', on ? 'bg-primary text-primary-foreground' : 'bg-muted')}>{r.n}</span>
+                    <Silk runner={r} size={36} />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">
                       {r.name}
@@ -241,14 +243,14 @@ export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: 
                 >
                   <div className="flex items-stretch">
                     {champ ? (
-                      <div className="flex min-h-14 min-w-0 flex-1 items-center gap-3 p-2">{info}</div>
+                      <div className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 p-2">{info}</div>
                     ) : (
                       <button
                         type="button"
                         disabled={r.nonRunner}
                         aria-pressed={on}
                         onClick={() => toggle(r.n)}
-                        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 p-2 text-start transition-colors hover:bg-muted/60 disabled:cursor-not-allowed"
+                        className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 p-2 text-start transition-colors hover:bg-muted/60 disabled:cursor-not-allowed"
                       >
                         {info}
                       </button>

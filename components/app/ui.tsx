@@ -15,8 +15,8 @@ import { useRaceState, useStore } from './store'
 
 function MetaChip({ Icon, children, tone = 'muted', compact = false, custom }: { Icon: typeof Clock; custom?: React.ReactNode; children: React.ReactNode; tone?: 'muted' | 'accent'; compact?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded text-sm font-medium leading-5 tabular-nums', compact ? 'px-1.5' : 'px-1.5 py-0.5', tone === 'accent' ? 'bg-accent text-accent-foreground' : 'bg-muted text-foreground')}>
-      {custom ?? (!compact && <Icon className="size-3.5 shrink-0 text-primary" aria-hidden />)}
+    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded text-xs font-medium leading-4 tabular-nums', compact ? 'px-1' : 'px-1.5 py-px', tone === 'accent' ? 'bg-accent text-accent-foreground' : 'bg-muted text-foreground')}>
+      {custom ?? (!compact && <Icon className="size-3 shrink-0 text-primary" aria-hidden />)}
       {children}
     </span>
   )
@@ -27,9 +27,9 @@ export function RaceMeta({ race, withPrize = false, compact = false, className }
   const { t, fmt } = useStore()
   const runners = race.runners.filter((x) => !x.nonRunner).length
   return (
-    <ul className={cn('flex flex-wrap items-center gap-1', className)}>
+    <ul className={cn('flex flex-wrap items-center gap-x-1 gap-y-0.5', className)}>
       <li><MetaChip compact={compact} Icon={Clock}>{race.time}</MetaChip></li>
-      <li><MetaChip compact={compact} Icon={Flag} custom={<DisciplineIcon code={race.discipline} className="size-3.5 shrink-0 text-primary" />}>{t(disciplineLabelKey(race.discipline))}</MetaChip></li>
+      <li><MetaChip compact={compact} Icon={Flag} custom={<DisciplineIcon code={race.discipline} className="size-3 shrink-0 text-primary" />}>{t(disciplineLabelKey(race.discipline))}</MetaChip></li>
       <li><MetaChip compact={compact} Icon={Route}>{race.distance} m</MetaChip></li>
       <li><MetaChip compact={compact} Icon={Users}>{runners} {t('c.runners').toLowerCase()}</MetaChip></li>
       {withPrize && (
@@ -55,8 +55,8 @@ export function StatusBadge({ status }: { status: RaceStatus | 'closed' }) {
   } as const
   const { cls, Icon } = map[status]
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold', cls)}>
-      <Icon className="size-3.5" aria-hidden />
+    <span className={cn('inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold', cls)}>
+      <Icon className="size-3" aria-hidden />
       {t(`status.${status}` as 'status.open')}
     </span>
   )
@@ -263,8 +263,8 @@ export function Countdown({ raceId, className }: { raceId: string; className?: s
   const { t } = useStore()
   if (status !== 'open') return <StatusBadge status={status} />
   return (
-    <span className={cn('inline-flex items-center gap-1.5 font-mono tabular-nums font-semibold', className)}>
-      <Clock className="size-4" aria-hidden />
+    <span className={cn('inline-flex shrink-0 items-center gap-1 font-mono text-sm font-semibold tabular-nums', className)}>
+      <Clock className="size-3.5" aria-hidden />
       <span className="sr-only">{t('race.startsIn')}</span>
       {formatCountdown(remaining)}
     </span>
@@ -286,7 +286,7 @@ export function MeetingName({ venue, compact = false }: { venue: string; compact
 
 export function RaceNumber({ race }: { race: Race }) {
   return (
-    <span className="inline-flex h-8 min-w-11 items-center justify-center rounded-md bg-primary px-2 text-sm font-bold text-primary-foreground">
+    <span className="inline-flex h-7 min-w-10 shrink-0 items-center justify-center rounded-md bg-primary px-1.5 text-sm font-bold text-primary-foreground">
       {race.meetingId}C{race.num}
     </span>
   )
