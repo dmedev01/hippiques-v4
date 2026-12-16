@@ -8,7 +8,8 @@ import { getMeeting, getRace, type Race } from '@/lib/mock'
 import { BetBuilder } from './bet-builder'
 import { Disclosure } from './disclosure'
 import { useHref, useRaceState, useStore } from './store'
-import { Countdown, GameLogo, Loadable, MeetingName, RaceMeta, RaceNumber, Skeleton, StateBlock, StatusBadge, useGame } from './ui'
+import { Countdown, GameChoice, Loadable, MeetingName, RaceMeta, RaceNumber, Skeleton, StateBlock, StatusBadge, useGame } from './ui'
+import type { GameId } from '@/lib/games'
 import { rapportRows, referenceStake } from '@/lib/rapports'
 import { ArrivalPanel, RunnerList, TipsPanel } from './race-tabs'
 import { PerformanceBoard } from './performances'
@@ -49,43 +50,47 @@ function Combo({ numbers, ordered }: { numbers: number[]; ordered: boolean }) {
 
 export function Rapports({ race }: { race: Race }) {
   const { t, fmt, tenant, tx } = useStore()
-  if (!race.rapports) return null
   const games = race.games.filter((g) => tenant.games.includes(g))
+  const firstWithRows = games.find((g) => rapportRows(race, g).length > 0) ?? games[0]
+  const [picked, setPicked] = useState<GameId | null>(null)
+  if (!race.rapports) return null
+  if (games.length === 0) return null
+  const game = picked && games.includes(picked) ? picked : firstWithRows
+  const rows = rapportRows(race, game)
+  const stake = referenceStake(game, tenant.stake.presets[0])
+  const panelId = `rap-${race.id}`
   return (
-    <div>
-      <h3 className="mb-1 font-bold">{tx('rap.title')}</h3>
-      {race.rapportsAt && <p className="mb-1 text-sm font-semibold">{tx('rap.oddsAt', { time: race.rapportsAt })}</p>}
-      <p className="mb-3 text-sm text-muted-foreground">{tx('rap.intro', { stake: fmt(referenceStake(games[0], tenant.stake.presets[0])) })}</p>
-      <ul className="grid gap-3 md:grid-cols-2">
-        {games.map((g) => {
-          const rows = rapportRows(race, g)
-          const stake = referenceStake(g, tenant.stake.presets[0])
-          return (
-            <li key={g} className="rounded-xl border border-border bg-card p-3">
-              <div className="mb-2 flex items-center justify-between gap-2 border-b border-border pb-2">
-                <span className="w-28"><GameLogo game={g} height={26} /></span>
-                <span className="text-xs text-muted-foreground tabular-nums">{tx('rap.stake', { stake: fmt(stake) })}</span>
+    <section aria-labelledby={`${panelId}-h`} className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <h3 id={`${panelId}-h`} className="font-bold">{tx('rap.title')}</h3>
+        {race.rapportsAt && <p className="text-sm text-muted-foreground">{tx('rap.oddsAt', { time: race.rapportsAt })}</p>}
+      </div>
+      {games.length > 1 && (
+        <div role="radiogroup" aria-labelledby={`${panelId}-h`} className="grid grid-cols-4 gap-1 md:max-w-xl">
+          {games.map((g) => (
+            <GameChoice key={g} game={g} selected={g === game} onSelect={() => setPicked(g)} />
+          ))}
+        </div>
+      )}
+      <div role="group" aria-label={tx('rap.title')}>
+        {rows.length === 0 ? (
+          <p className="rounded-lg bg-muted/60 px-3 py-3 text-sm text-muted-foreground">{t('res.noRapport')}</p>
+        ) : (
+          <dl className="flex flex-col gap-1">
+            {rows.map((row, i) => (
+              <div key={i} className="flex min-h-12 items-center justify-between gap-3 rounded-lg bg-muted/60 px-3 py-1.5">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <dt className="text-xs font-semibold text-muted-foreground">{tx(CATEGORY_KEY[row.category])}</dt>
+                  <dd><Combo numbers={row.combo} ordered={row.category === 'order'} /></dd>
+                </div>
+                <dd className="max-w-[55%] shrink-0 break-words text-end text-base font-bold tabular-nums">{fmt(Math.round(row.mult * stake))}</dd>
               </div>
-              {rows.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('res.noRapport')}</p>
-              ) : (
-                <dl className="flex flex-col gap-2">
-                  {rows.map((row, i) => (
-                    <div key={i} className="flex items-center justify-between gap-3">
-                      <div className="flex min-w-0 flex-col gap-1">
-                        <dt className="text-xs font-semibold text-muted-foreground">{tx(CATEGORY_KEY[row.category])}</dt>
-                        <dd><Combo numbers={row.combo} ordered={row.category === 'order'} /></dd>
-                      </div>
-                      <span className="shrink-0 font-bold tabular-nums">{fmt(Math.round(row.mult * stake))}</span>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-    </div>
+            ))}
+          </dl>
+        )}
+      </div>
+      <p className="text-xs text-muted-foreground">{tx('rap.note', { stake: fmt(stake) })}</p>
+    </section>
   )
 }
 
