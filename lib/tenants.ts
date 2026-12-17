@@ -34,12 +34,12 @@ const FULL: GameId[] = ['simple_gagnant', 'simple_place', 'couple_gagnant', 'cou
 export const TENANTS: Record<TenantId, Tenant> = {
   neutral: {
     id: 'neutral',
-    name: 'Hippique',
+    name: 'Flexbet',
     domains: [],
     currency: 'XOF',
     defaultLocale: 'fr',
     minAge: 21,
-    jurisdiction: 'Default',
+    jurisdiction: 'Demo',
     helpline: '+000 00 00 00 00',
     startBalance: 25000,
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
