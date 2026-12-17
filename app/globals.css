@@ -152,17 +152,3 @@ dialog[open].drawer { animation: drawer-in 0.22s ease-out; }
   color: var(--hero-foreground);
   text-shadow: 0 1px 2px color-mix(in oklab, var(--hero-scrim) 70%, transparent);
 }
-
-/* Header and footer surface, tuned per operator and mode so each official logo stays legible. */
-:root { --chrome: var(--primary); --chrome-foreground: var(--primary-foreground); }
-.dark { --chrome: oklch(0.24 0.04 160); --chrome-foreground: oklch(0.95 0.005 95); }
-[data-tenant='pmuc'] { --chrome: oklch(0.3 0.11 5); --chrome-foreground: oklch(0.985 0.004 95); }
-[data-tenant='lonaci'] { --chrome: oklch(0.985 0.012 150); --chrome-foreground: oklch(0.32 0.09 150); }
-[data-tenant='lonani'] { --chrome: oklch(0.985 0.012 150); --chrome-foreground: oklch(0.32 0.09 150); }
-[data-tenant='lonagui'] { --chrome: oklch(0.985 0.012 145); --chrome-foreground: oklch(0.32 0.09 145); }
-[data-tenant='sonal'] { --chrome: oklch(0.3 0.12 262); --chrome-foreground: oklch(0.985 0.004 95); }
-.dark[data-tenant='pmuc'] { --chrome: oklch(0.22 0.06 5); --chrome-foreground: oklch(0.95 0.01 5); }
-.dark[data-tenant='lonaci'] { --chrome: oklch(0.22 0.05 150); --chrome-foreground: oklch(0.95 0.01 150); }
-.dark[data-tenant='lonani'] { --chrome: oklch(0.22 0.05 150); --chrome-foreground: oklch(0.95 0.01 150); }
-.dark[data-tenant='lonagui'] { --chrome: oklch(0.22 0.05 145); --chrome-foreground: oklch(0.95 0.01 145); }
-.dark[data-tenant='sonal'] { --chrome: oklch(0.21 0.08 262); --chrome-foreground: oklch(0.95 0.01 262); }

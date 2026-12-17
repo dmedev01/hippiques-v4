@@ -42,12 +42,12 @@ export function Brand() {
         height={tenant.logo.h}
         alt={tenant.name}
         priority
-        className={cn('h-11 w-auto max-w-40 object-contain', (tenant.logo.onDark || tenant.logo.lightChip) && 'rounded-md', tenant.logo.lightChip && 'dark:bg-white dark:p-1')}
+        className={cn('h-11 w-auto max-w-40 object-contain', tenant.logo.onDark && 'rounded-md')}
       />
     )
   return (
     <span className="flex items-center gap-2">
-      <span aria-hidden className="flex size-9 items-center justify-center rounded-lg bg-primary-foreground text-sm font-extrabold text-primary">
+      <span aria-hidden className="flex size-9 items-center justify-center rounded-lg bg-primary text-sm font-extrabold text-primary-foreground">
         {tenant.name.slice(0, 1)}
       </span>
       <span className="text-lg font-extrabold tracking-tight">{tenant.name}</span>
@@ -61,7 +61,7 @@ function ThemeToggle() {
     <button
       type="button"
       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-      className="flex size-11 items-center justify-center rounded-lg text-primary-foreground hover:bg-primary-foreground/10"
+      className="flex size-11 items-center justify-center rounded-lg hover:bg-muted"
       aria-label={`${t('c.theme')}: ${theme === 'dark' ? t('theme.light') : t('theme.dark')}`}
     >
       {theme === 'dark' ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
@@ -95,7 +95,7 @@ function LangSwitch({ compact }: { compact?: boolean }) {
     { id: 'ar', label: 'ع', name: 'العربية' },
   ]
   return (
-    <div role="group" aria-label={t('c.language')} className={cn('inline-flex rounded-lg border border-border p-0.5', compact && 'border-primary-foreground/30 text-sm')}>
+    <div role="group" aria-label={t('c.language')} className={cn('inline-flex rounded-lg border border-border p-0.5', compact && 'text-sm')}>
       {langs.map((l) => (
         <button
           key={l.id}
@@ -104,7 +104,7 @@ function LangSwitch({ compact }: { compact?: boolean }) {
           aria-pressed={locale === l.id}
           aria-label={l.name}
           onClick={() => setLocale(l.id)}
-          className={cn('min-h-10 min-w-10 rounded-md px-2 text-sm font-semibold', locale === l.id ? compact ? 'bg-primary-foreground/15 text-primary-foreground' : 'bg-primary text-primary-foreground' : compact ? 'hover:bg-primary-foreground/10' : 'hover:bg-muted')}
+          className={cn('min-h-10 min-w-10 rounded-md px-2 text-sm font-semibold', locale === l.id ? 'bg-primary text-primary-foreground' : 'hover:bg-muted')}
         >
           {l.label}
         </button>
@@ -138,23 +138,23 @@ function AccountChip() {
   const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold whitespace-nowrap sm:px-4'
   if (!user && mode === 'B')
     return (
-      <Link href="/compte" className={cn(btn, 'bg-primary-foreground text-primary')}>
+      <Link href="/compte" className={cn(btn, 'bg-primary text-primary-foreground')}>
         {t('nav.account')}
       </Link>
     )
   if (!user)
     return (
       <div className="flex items-center gap-1.5">
-        <Link href="/compte" className={cn(btn, 'border border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground/10')}>
+        <Link href="/compte" className={cn(btn, 'border border-primary text-primary hover:bg-accent')}>
           {t('c.login')}
         </Link>
-        <Link href="/compte?view=register" className={cn(btn, 'bg-primary-foreground text-primary hover:opacity-90')}>
+        <Link href="/compte?view=register" className={cn(btn, 'bg-primary text-primary-foreground hover:opacity-90')}>
           {t('c.register')}
         </Link>
       </div>
     )
   return (
-    <Link href="/compte" className={cn(btn, 'border border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10')}>
+    <Link href="/compte" className={cn(btn, 'border border-border')}>
       {mode === 'B' ? (
         <>
           <User className="size-4" aria-hidden />
@@ -242,10 +242,10 @@ function Header({ onMenu }: { onMenu: () => void }) {
   const nav = useNav()
   const pathname = usePathname()
   return (
-    <header className="[--primary:var(--chrome)] [--primary-foreground:var(--chrome-foreground)] sticky top-0 z-40 border-b border-primary-foreground/15 bg-primary text-primary-foreground">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
         <div className="flex min-w-0 items-center gap-1">
-          <button type="button" onClick={onMenu} aria-label={tx('nav.menu')} className="-ms-2 hidden size-11 items-center justify-center rounded-lg text-primary-foreground hover:bg-primary-foreground/10 md:flex lg:hidden">
+          <button type="button" onClick={onMenu} aria-label={tx('nav.menu')} className="-ms-2 hidden size-11 items-center justify-center rounded-lg hover:bg-muted md:flex lg:hidden">
             <Menu className="size-5" aria-hidden />
           </button>
           <Link href="/" aria-label={tenant.name}>
@@ -258,7 +258,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
               key={n.href}
               href={n.href}
               aria-current={isActive(pathname, '', n.href) ? 'page' : undefined}
-              className={cn('flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold', isActive(pathname, '', n.href) ? 'bg-primary-foreground/15 text-primary-foreground' : 'hover:bg-primary-foreground/10')}
+              className={cn('flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold', isActive(pathname, '', n.href) ? 'bg-accent text-accent-foreground' : 'hover:bg-muted')}
             >
               {n.label}
             </Link>
@@ -323,13 +323,13 @@ function BottomNav({ onMenu }: { onMenu: () => void }) {
 export function ResponsibleStrip() {
   const { t, tenant } = useStore()
   return (
-    <section aria-labelledby="rg-title" className="rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 p-4 text-sm">
+    <section aria-labelledby="rg-title" className="rounded-xl border border-border bg-card p-4 text-sm">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="inline-flex size-9 items-center justify-center rounded-full bg-primary-foreground text-xs font-extrabold text-primary">{tenant.minAge}+</span>
+        <span className="inline-flex size-9 items-center justify-center rounded-full bg-foreground text-xs font-extrabold text-background">{tenant.minAge}+</span>
         <h2 id="rg-title" className="font-bold">
           {t('rg.title')}
         </h2>
-        <p className="text-primary-foreground/80">{t('rg.text')}</p>
+        <p className="text-muted-foreground">{t('rg.text')}</p>
         <p className="font-semibold">
           {t('rg.help')}: <span dir="ltr">{tenant.helpline}</span>
         </p>
@@ -370,12 +370,12 @@ function Footer() {
     },
   ]
   return (
-    <footer className="[--primary:var(--chrome)] [--primary-foreground:var(--chrome-foreground)] mt-12 border-t border-primary-foreground/15 bg-primary pb-24 text-primary-foreground md:pb-8">
+    <footer className="mt-12 border-t border-border bg-card pb-24 md:pb-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:gap-8 md:py-8">
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-[1.2fr_repeat(3,1fr)] md:gap-8">
           <div className="col-span-2 flex flex-col items-start gap-1 md:col-span-1 md:gap-3">
             <Brand />
-            <p className="flex items-center gap-2 text-xs text-primary-foreground/80">
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
               {tx('ft.powered')}
               <a
                 href="https://flexbet-software.com"
@@ -394,7 +394,7 @@ function Footer() {
               <ul>
                 {c.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="inline-flex min-h-10 items-center text-sm text-primary-foreground/80 underline-offset-4 hover:text-primary-foreground hover:underline md:min-h-11">
+                    <Link href={l.href} className="inline-flex min-h-10 items-center text-sm md:min-h-11 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
                       {l.label}
                     </Link>
                   </li>
@@ -404,15 +404,14 @@ function Footer() {
           ))}
         </div>
         <ResponsibleStrip />
-        <div className="w-fit max-w-full text-xs text-primary-foreground/80">
-          <div className="flex flex-col gap-1">
-            <p>{tx('ft.operator', { name: tenant.name, j: tenant.jurisdiction })}</p>
-            <p>{tx('ft.copy', { name: tenant.name, age: tenant.minAge })}</p>
-          </div>
+        <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+          <p>{tx('ft.operator', { name: tenant.name, j: tenant.jurisdiction })}</p>
+          <p>{tx('ft.copy', { name: tenant.name, age: tenant.minAge })}</p>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="mt-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold text-foreground hover:bg-muted">
+            <ArrowUp className="size-4" aria-hidden />
+            {tx('race.top')}
+          </button>
         </div>
-        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label={tx('race.top')} title={tx('race.top')} className="fixed bottom-20 right-4 z-50 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:bottom-6 md:right-6">
-          <ArrowUp className="size-5" aria-hidden />
-        </button>
       </div>
     </footer>
   )
