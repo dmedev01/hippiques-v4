@@ -24,7 +24,7 @@ export interface Tenant {
   /** Hue of the provisional brand colour. Replace with logo-derived tokens once logos are supplied. */
   brandHue: number
   /** Official logo, rendered untouched. */
-  logo: { src: string; w: number; h: number; onDark?: boolean } | null
+  logo: { src: string; w: number; h: number; onDark?: boolean; lightChip?: boolean } | null
   /** Facts below this line are prototype assumptions to confirm with each operator. */
   assumed: ('currency' | 'minAge' | 'games' | 'locale' | 'brand')[]
 }
@@ -83,7 +83,7 @@ export const TENANTS: Record<TenantId, Tenant> = {
     gameFamily: 'standard',
     features: { predictions: true, pools: true, promos: true },
     brandHue: 150,
-    logo: { src: '/logos/lonaci.png', w: 250, h: 167 },
+    logo: { src: '/logos/lonaci.png', w: 250, h: 167, lightChip: true },
     assumed: ['minAge', 'games', 'brand'],
   },
   lonani: {
@@ -101,7 +101,7 @@ export const TENANTS: Record<TenantId, Tenant> = {
     gameFamily: 'standard',
     features: { predictions: true, pools: false, promos: true },
     brandHue: 150,
-    logo: { src: '/logos/lonani.png', w: 1080, h: 1080 },
+    logo: { src: '/logos/lonani.png', w: 1080, h: 1080, lightChip: true },
     assumed: ['currency', 'minAge', 'games', 'brand'],
   },
   lonagui: {

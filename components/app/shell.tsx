@@ -42,7 +42,7 @@ export function Brand() {
         height={tenant.logo.h}
         alt={tenant.name}
         priority
-        className={cn('h-11 w-auto max-w-40 object-contain', tenant.logo.onDark && 'rounded-md')}
+        className={cn('h-11 w-auto max-w-40 object-contain', (tenant.logo.onDark || tenant.logo.lightChip) && 'rounded-md', tenant.logo.lightChip && 'dark:bg-white dark:p-1')}
       />
     )
   return (
@@ -242,7 +242,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
   const nav = useNav()
   const pathname = usePathname()
   return (
-    <header className="sticky top-0 z-40 border-b border-primary/80 bg-primary text-primary-foreground">
+    <header className="[--primary:var(--chrome)] [--primary-foreground:var(--chrome-foreground)] sticky top-0 z-40 border-b border-primary-foreground/15 bg-primary text-primary-foreground">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
         <div className="flex min-w-0 items-center gap-1">
           <button type="button" onClick={onMenu} aria-label={tx('nav.menu')} className="-ms-2 hidden size-11 items-center justify-center rounded-lg text-primary-foreground hover:bg-primary-foreground/10 md:flex lg:hidden">
@@ -370,7 +370,7 @@ function Footer() {
     },
   ]
   return (
-    <footer className="mt-12 border-t border-primary/80 bg-primary pb-24 text-primary-foreground md:pb-8">
+    <footer className="[--primary:var(--chrome)] [--primary-foreground:var(--chrome-foreground)] mt-12 border-t border-primary-foreground/15 bg-primary pb-24 text-primary-foreground md:pb-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:gap-8 md:py-8">
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-[1.2fr_repeat(3,1fr)] md:gap-8">
           <div className="col-span-2 flex flex-col items-start gap-1 md:col-span-1 md:gap-3">
