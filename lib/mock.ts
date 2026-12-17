@@ -23,6 +23,9 @@ export interface Runner {
   draw?: number
   sex?: 'male' | 'female' | 'gelding'
   blinkers?: 'yes' | 'australian' | 'none'
+  /** Career earnings and owner: shown only when the feed provides them. */
+  earnings?: number
+  owner?: string
 }
 
 export interface Race {
@@ -41,6 +44,10 @@ export interface Race {
   runners: Runner[]
   games: GameId[]
   arrival?: number[]
+  /** Official finishing position for each entry of `arrival` (same order). Equal values are a dead heat (ex aequo). Absent means 1..n. */
+  arrivalRanks?: number[]
+  /** Race is finished but the official result has not been published yet. */
+  resultPending?: boolean
   /** Official finishing time (seconds) and margin to the horse ahead (lengths), aligned with `arrival`. Prototype values are mocked. */
   result?: { time: number; gap: number }[]
   /** dividend multiples per base unit stake, by game */
@@ -57,9 +64,23 @@ export interface Race {
     confidence: 'low' | 'medium' | 'high'
     note: string
     updatedAt?: string
+    /** Who produced the selection above. Never shown unless provided by the data feed. */
+    source?: TipSource
+    /** Additional selections from other sources for the same race. */
+    others?: (TipSource & { base: number[]; outsiders: number[]; note?: string })[]
     /** Per-runner editorial rating (1 to 5) with a short note; shown only when published. */
     ratings?: { n: number; hearts: number; note: string }[]
   }
+}
+
+export interface TipSource {
+  kind: 'operator' | 'partner' | 'editorial'
+  name: string
+  /** Optional logo URL supplied by the source. */
+  logo?: string
+  /** Link to the original publication. */
+  url?: string
+  updatedAt?: string
 }
 
 export interface Meeting {
@@ -157,6 +178,8 @@ interface RaceSeed {
   count: number
   nonRunners?: number[]
   games: GameId[]
+  deadHeat?: boolean
+  pending?: boolean
 }
 
 const ALL: GameId[] = ['simple_gagnant', 'simple_place', 'couple_gagnant', 'couple_place', 'couple_ordre', 'tierce']
@@ -179,7 +202,7 @@ function build(meetingId: string, seeds: RaceSeed[]): Race[] {
     const runners = makeRunners(seed, s.count, s.nonRunners)
     if (s.discipline === 'flat') runners.forEach((ru, i) => (ru.draw = ((i + seed) % s.count) + 1))
     const conf = (['low', 'medium', 'high'] as const)[(seed + s.num) % 3]
-    const finished = s.status === 'finished'
+    const finished = s.status === 'finished' && !s.pending
     const r = rng(seed + 99)
     const mult = (lo: number, hi: number) => Math.round((lo + r() * (hi - lo)) * 10) / 10
     return {
@@ -196,6 +219,8 @@ function build(meetingId: string, seeds: RaceSeed[]): Race[] {
       runners,
       games: s.games,
       arrival: finished ? pick(seed + 5, runners, 5) : undefined,
+      arrivalRanks: finished && s.deadHeat ? [1, 2, 2, 4, 5] : undefined,
+      resultPending: s.pending || undefined,
       result: finished ? mockResult(seed, s.discipline, s.distance) : undefined,
       rapports: finished
         ? {
@@ -214,6 +239,11 @@ function build(meetingId: string, seeds: RaceSeed[]): Race[] {
         outsiders: pick(seed + 2, runners, 2),
         confidence: conf,
         note: NOTES[conf],
+        source: s.status === 'open' ? { kind: 'operator', name: 'Équipe pronostics', updatedAt: s.time.replace(/^(\d+)/, (h) => String(Math.max(0, +h - 2)).padStart(2, '0')) } : undefined,
+        others:
+          s.status === 'open' && s.num % 2 === 1
+            ? [{ kind: 'partner' as const, name: 'Partenaire pronostics', base: pick(seed + 11, runners, 2), outsiders: pick(seed + 12, runners, 2), note: NOTES.medium, updatedAt: s.time.replace(/^(\d+)/, (h) => String(Math.max(0, +h - 3)).padStart(2, '0')) }]
+            : undefined,
         updatedAt: s.status === 'open' && s.num % 2 === 1 ? s.time.replace(/^(\d+)/, (h) => String(Math.max(0, +h - 2)).padStart(2, '0')) : undefined,
         ratings:
           s.status === 'open' && s.num % 2 === 1
@@ -229,13 +259,13 @@ function build(meetingId: string, seeds: RaceSeed[]): Race[] {
 
 const R1 = build('R1', [
   { num: 1, name: 'Prix de la Gare', time: '13:50', inMin: -95, discipline: 'trot', distance: 2100, prize: 18000, status: 'finished', count: 10, games: ALL },
-  { num: 2, name: 'Prix des Acacias', time: '14:25', inMin: -50, discipline: 'trot', distance: 2700, prize: 22000, status: 'finished', count: 12, games: ALL },
+  { num: 2, name: 'Prix des Acacias', time: '14:25', inMin: -50, discipline: 'trot', distance: 2700, prize: 22000, status: 'finished', count: 12, games: ALL, deadHeat: true },
   { num: 3, name: 'Prix du Grand Baobab', time: '15:00', inMin: 14, discipline: 'trot', distance: 2850, prize: 45000, status: 'open', count: 14, nonRunners: [6], games: WITH_QUINTE },
   { num: 4, name: 'Prix de la Savane', time: '15:35', inMin: 49, discipline: 'trot', distance: 2100, prize: 20000, status: 'open', count: 9, games: ALL },
 ])
 
 const R2 = build('R2', [
-  { num: 1, name: 'Prix Harmattan', time: '14:10', inMin: -72, discipline: 'flat', distance: 1600, prize: 15000, status: 'finished', count: 8, games: ALL },
+  { num: 1, name: 'Prix Harmattan', time: '14:10', inMin: -72, discipline: 'flat', distance: 1600, prize: 15000, status: 'finished', count: 8, games: ALL, pending: true },
   { num: 2, name: 'Prix du Désert', time: '14:45', inMin: 8, discipline: 'flat', distance: 1900, prize: 24000, status: 'suspended', count: 11, games: WITH_QUARTE },
   { num: 3, name: 'Prix des Dunes', time: '15:20', inMin: 33, discipline: 'flat', distance: 2200, prize: 30000, status: 'open', count: 12, games: WITH_QUARTE },
   { num: 4, name: 'Prix du Soir', time: '16:00', inMin: 73, discipline: 'hurdles', distance: 3200, prize: 16000, status: 'cancelled', count: 8, games: ALL },

@@ -189,14 +189,11 @@ export function GameChoice({ game, selected, onSelect }: { game: GameId; selecte
       aria-checked={selected}
       aria-label={gameOf(game).name}
       onClick={onSelect}
-      className={cn(
-        'relative flex h-12 min-w-0 items-center justify-center rounded-lg border-b-[3px] px-1.5 transition-colors',
-        selected ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-muted',
-      )}
+      className="relative flex h-12 min-w-0 items-center justify-center rounded-lg px-1.5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <GameLogo game={game} height={28} />
       {selected && (
-        <span aria-hidden className="absolute -end-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+        <span aria-hidden className="absolute end-0 top-0 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm ring-2 ring-white">
           <Check className="size-3" strokeWidth={3} />
         </span>
       )}

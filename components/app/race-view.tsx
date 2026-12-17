@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { getMeeting, getRace, type Race } from '@/lib/mock'
 import { BetBuilder } from './bet-builder'
@@ -14,45 +14,28 @@ import { rapportRows, referenceStake } from '@/lib/rapports'
 import { ArrivalPanel, RunnerList, TipsPanel } from './race-tabs'
 import { PerformanceBoard } from './performances'
 
-export function Arrival({ race }: { race: Race }) {
-  const { t } = useStore()
-  if (!race.arrival) return null
-  return (
-    <ol className="flex flex-wrap gap-2" aria-label={t('race.arrival')}>
-      {race.arrival.map((n, i) => {
-        const runner = race.runners.find((r) => r.n === n)
-        return (
-          <li key={n} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
-            <span className="text-sm font-bold text-gold">{i + 1}</span>
-            <span className="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground tabular-nums">{n}</span>
-            <span className="text-sm font-medium">{runner?.name}</span>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-
 const CATEGORY_KEY = { win: 'rap.win', place: 'rap.place', order: 'rap.order', disorder: 'rap.disorder' } as const
 
 function Combo({ numbers, ordered }: { numbers: number[]; ordered: boolean }) {
+  const { tx } = useStore()
   return (
-    <span className="flex flex-wrap items-center gap-1">
+    <span role="group" aria-label={ordered ? tx('rap.orderLabel', { list: numbers.join(', ') }) : numbers.join(', ')} className="flex flex-wrap items-center gap-1">
       {numbers.map((n, i) => (
-        <span key={`${n}-${i}`} className="flex items-center gap-1">
-          {i > 0 && ordered && <ChevronRight className="size-3 text-muted-foreground rtl:rotate-180" aria-hidden />}
-          <span className="flex size-6 items-center justify-center rounded bg-primary text-xs font-bold tabular-nums text-primary-foreground">{n}</span>
+        <span key={`${n}-${i}`} aria-hidden className="flex size-6 items-center justify-center rounded bg-primary text-xs font-bold tabular-nums text-primary-foreground">
+          {n}
         </span>
       ))}
     </span>
   )
 }
 
-export function Rapports({ race }: { race: Race }) {
+export function Rapports({ race, picked: pickedProp, onPick }: { race: Race; picked?: GameId | null; onPick?: (g: GameId) => void }) {
   const { t, fmt, tenant, tx } = useStore()
   const games = race.games.filter((g) => tenant.games.includes(g))
   const firstWithRows = games.find((g) => rapportRows(race, g).length > 0) ?? games[0]
-  const [picked, setPicked] = useState<GameId | null>(null)
+  const [local, setLocal] = useState<GameId | null>(null)
+  const picked = pickedProp !== undefined ? pickedProp : local
+  const setPicked = onPick ?? setLocal
   if (!race.rapports) return null
   if (games.length === 0) return null
   const game = picked && games.includes(picked) ? picked : firstWithRows
@@ -119,7 +102,11 @@ export function RaceView({ race }: { race: Race }) {
   const at = ids.indexOf(race.id)
   const prev = at > 0 ? getRace(ids[at - 1]) : undefined
   const next = at >= 0 && at < ids.length - 1 ? getRace(ids[at + 1]) : undefined
-  const [tab, setTab] = useState<Tab>('runners')
+  const [tab, setTab] = useState<Tab>(status === 'finished' ? 'arrival' : 'runners')
+  useEffect(() => {
+    const h = window.location.hash.slice(1)
+    if ((TABS as string[]).includes(h)) setTab(h as Tab)
+  }, [])
   const [focus, setFocus] = useState<number | null>(null)
   const openPerf = (n: number) => {
     setFocus(n)
