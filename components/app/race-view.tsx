@@ -49,7 +49,7 @@ export function Rapports({ race, picked: pickedProp, onPick }: { race: Race; pic
         {race.rapportsAt && <p className="text-sm text-muted-foreground">{tx('rap.oddsAt', { time: race.rapportsAt })}</p>}
       </div>
       {games.length > 1 && (
-        <div role="radiogroup" aria-labelledby={`${panelId}-h`} className="grid grid-cols-4 gap-1 md:max-w-xl">
+        <div role="radiogroup" aria-labelledby={`${panelId}-h`} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-1">
           {games.map((g) => (
             <GameChoice key={g} game={g} selected={g === game} onSelect={() => setPicked(g)} />
           ))}
