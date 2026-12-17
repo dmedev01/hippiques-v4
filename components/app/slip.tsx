@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { CheckCircle2, ChevronDown, ChevronUp, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { getRace } from '@/lib/mock'
-import { useGame } from './ui'
+import { getMeeting, getRace } from '@/lib/mock'
+import { GameLogo, useGame } from './ui'
 import { useClock, useHref, useStore, type PlacedTicket, type Ticket } from './store'
 import { cn } from '@/lib/utils'
 
@@ -15,35 +15,44 @@ function ticketClosed(tk: Ticket, sec: number) {
   return race.inMin * 60 - sec <= 0
 }
 
+function Chips({ label, nums }: { label: string; nums: number[] }) {
+  return (
+    <span className="flex flex-wrap items-center gap-1">
+      <span className="text-xs font-semibold text-muted-foreground">{label}</span>
+      {nums.map((n) => (
+        <span key={n} className="flex size-6 items-center justify-center rounded bg-primary text-xs font-bold tabular-nums text-primary-foreground">{n}</span>
+      ))}
+    </span>
+  )
+}
+
 function TicketLine({ tk, closed, onRemove }: { tk: Ticket; closed: boolean; onRemove?: () => void }) {
   const { t, tx, fmt } = useStore()
   const gameOf = useGame()
   const race = getRace(tk.raceId)
+  const meeting = race ? getMeeting(race.meetingId) : undefined
+  const champ = tk.formula === 'champ'
   return (
     <li className={cn('rounded-xl border border-border p-3', closed && 'border-destructive/50')}>
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="font-bold">
-            {gameOf(tk.game).name}
-            <span className="ms-2 font-normal text-muted-foreground">
-              {tk.raceId} · {race?.name}
-            </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-16 shrink-0"><GameLogo game={tk.game} height={24} /></span>
+            <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold">{champ ? tx('fm.champ') : tx('fm.standard')}</span>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {meeting?.venue} · C{race?.num} {race?.name}
           </p>
-          <p className="mt-1 text-sm">
-            {tk.formula === 'champ' ? (
-              <>
-                {tx('fm.base')}: {tk.bases?.join(' · ')} · {tx('fm.assocPlural')}: {tk.associes?.join(' · ')} <span className="text-muted-foreground">({tx('fm.champ')})</span>
-              </>
-            ) : (
-              <>
-                {tk.picks.join(tk.ordered ? ' › ' : ' · ')} <span className="text-muted-foreground">({tk.ordered ? t('bet.ordered') : t('bet.unordered')})</span>
-              </>
-            )}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('bet.formula', { c: tk.combos, u: fmt(tk.unit) })}
-          </p>
-          {closed && <p className="mt-1 text-sm font-semibold text-destructive">{t('slip.raceClosed')}</p>}
+          {champ ? (
+            <div className="flex flex-col gap-1">
+              <Chips label={tx('fm.base')} nums={tk.bases ?? []} />
+              <Chips label={tx('fm.assocPlural')} nums={tk.associes ?? []} />
+            </div>
+          ) : (
+            <Chips label={tk.ordered ? t('bet.ordered') : t('bet.unordered')} nums={tk.picks} />
+          )}
+          <p className="text-sm text-muted-foreground">{t('bet.formula', { c: tk.combos, u: fmt(tk.unit) })}</p>
+          {closed && <p className="text-sm font-semibold text-destructive">{t('slip.raceClosed')}</p>}
         </div>
         <div className="flex flex-col items-end gap-1">
           <span className="font-bold tabular-nums">{fmt(tk.cost)}</span>

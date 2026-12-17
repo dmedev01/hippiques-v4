@@ -24,7 +24,7 @@ export interface Tenant {
   /** Hue of the provisional brand colour. Replace with logo-derived tokens once logos are supplied. */
   brandHue: number
   /** Official logo, rendered untouched. */
-  logo: { src: string; w: number; h: number; onDark?: boolean } | null
+  logo: { src: string; w: number; h: number; onDark?: boolean; lightChip?: boolean } | null
   /** Facts below this line are prototype assumptions to confirm with each operator. */
   assumed: ('currency' | 'minAge' | 'games' | 'locale' | 'brand')[]
 }
@@ -34,20 +34,20 @@ const FULL: GameId[] = ['simple_gagnant', 'simple_place', 'couple_gagnant', 'cou
 export const TENANTS: Record<TenantId, Tenant> = {
   neutral: {
     id: 'neutral',
-    name: 'Hippique',
+    name: 'Flexbet',
     domains: [],
     currency: 'XOF',
     defaultLocale: 'fr',
     minAge: 21,
-    jurisdiction: 'Default',
+    jurisdiction: 'Demo',
     helpline: '+000 00 00 00 00',
     startBalance: 25000,
     stake: { min: 100, step: 100, max: 100000, presets: [100, 200, 500, 1000] },
     games: FULL,
     gameFamily: 'standard',
     features: { predictions: true, pools: true, promos: true },
-    brandHue: 160,
-    logo: null,
+    brandHue: 8,
+    logo: { src: '/logos/flexbet.png', w: 2362, h: 591, lightChip: true },
     assumed: [],
   },
   pmuc: {
@@ -83,7 +83,7 @@ export const TENANTS: Record<TenantId, Tenant> = {
     gameFamily: 'standard',
     features: { predictions: true, pools: true, promos: true },
     brandHue: 150,
-    logo: { src: '/logos/lonaci.png', w: 250, h: 167 },
+    logo: { src: '/logos/lonaci.png', w: 250, h: 167, lightChip: true },
     assumed: ['minAge', 'games', 'brand'],
   },
   lonani: {
@@ -101,7 +101,7 @@ export const TENANTS: Record<TenantId, Tenant> = {
     gameFamily: 'standard',
     features: { predictions: true, pools: false, promos: true },
     brandHue: 150,
-    logo: { src: '/logos/lonani.png', w: 1080, h: 1080 },
+    logo: { src: '/logos/lonani.png', w: 1080, h: 1080, lightChip: true },
     assumed: ['currency', 'minAge', 'games', 'brand'],
   },
   lonagui: {

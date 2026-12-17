@@ -102,7 +102,7 @@ function DateBar({ offset, setOffset }: { offset: number; setOffset: (n: number)
   )
 }
 
-function MeetingBoard() {
+function MeetingBoard({ offset, dateLabel }: { offset: number; dateLabel: string }) {
   const { t, tx } = useStore()
   const sec = useClock()
   const href = useHref()
@@ -112,7 +112,7 @@ function MeetingBoard() {
   void sec
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-bold">{tx('today.title')}</h2>
+      <h2 className="text-xl font-bold">{offset === 0 ? tx('today.title') : offset === -1 ? tx('today.titleYesterday') : offset === 1 ? tx('today.titleTomorrow') : tx('today.titleDate', { date: dateLabel })}</h2>
       <div role="group" aria-label={tx('today.pickMeeting')} className="grid gap-2 sm:grid-cols-2">
         {MEETINGS.map((x) => {
           const open = x.raceIds.map((id) => getRace(id)!).filter((r) => r.status === 'open').sort((a, b) => a.inMin - b.inMin)[0]
@@ -199,7 +199,7 @@ export function Programme({ compact }: { compact?: boolean }) {
       >
         {offset === 0 ? (
           <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
-            <MeetingBoard />
+            <MeetingBoard offset={offset} dateLabel={dateLabel} />
             {!compact && (
               <aside aria-label={tx('tk.title')}>
                 <TicketCheck />

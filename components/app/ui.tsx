@@ -179,7 +179,7 @@ export function GameLogo({ game, height = 32, showName }: { game: GameId; height
   )
 }
 
-/** Selectable game: no badge or border; selection is an underline plus a check, with a 44px touch target. */
+/** Selectable game: bare artwork, selection is a check pinned to its top-right corner; a padded pseudo-element keeps a comfortable touch target. */
 export function GameChoice({ game, selected, onSelect }: { game: GameId; selected: boolean; onSelect: () => void }) {
   const gameOf = useGame()
   return (
@@ -189,14 +189,11 @@ export function GameChoice({ game, selected, onSelect }: { game: GameId; selecte
       aria-checked={selected}
       aria-label={gameOf(game).name}
       onClick={onSelect}
-      className={cn(
-        'relative flex h-12 min-w-0 items-center justify-center rounded-lg border-b-[3px] px-1.5 transition-colors',
-        selected ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-muted',
-      )}
+      className="relative flex w-fit shrink-0 items-center justify-center rounded-md transition-opacity before:absolute before:-inset-1.5 before:content-[''] hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <GameLogo game={game} height={28} />
       {selected && (
-        <span aria-hidden className="absolute -end-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+        <span aria-hidden className="absolute -end-2 -top-2 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm ring-2 ring-background">
           <Check className="size-3" strokeWidth={3} />
         </span>
       )}

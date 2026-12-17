@@ -134,7 +134,7 @@ export function BetBuilder({ race, onOpenPerf }: { race: Race; onOpenPerf?: (n: 
           <h2 id="step1" className="mb-2 font-bold">
             {t('bet.step1')}
           </h2>
-          <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 lg:grid-cols-6" role="radiogroup" aria-labelledby="step1">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-1" role="radiogroup" aria-labelledby="step1">
             {games.map((g) => (
               <GameChoice key={g} game={g} selected={g === game.id} onSelect={() => pickGame(g)} />
             ))}

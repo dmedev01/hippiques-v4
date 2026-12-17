@@ -29,42 +29,59 @@ function Field({ label, value }: { label: string; value?: string | number }) {
   )
 }
 
-/** All known facts about a runner. Shared by the inline accordion and the desktop master-detail profile. */
+function Stat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="flex flex-1 flex-col items-center rounded-lg bg-muted px-2 py-2 text-center">
+      <dd className="text-lg font-extrabold leading-tight tabular-nums text-primary">{value}</dd>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+    </div>
+  )
+}
+
+function Chip({ children }: { children: React.ReactNode }) {
+  return <li className="rounded-full border border-border px-2.5 py-1 text-xs font-medium tabular-nums">{children}</li>
+}
+
+/** Known facts about a runner, grouped into stat tiles, identity chips and people. Fields without data are omitted. */
 export function RunnerFacts({ runner }: { runner: Runner }) {
   const { t, tx } = useStore()
   const rate = runner.runs ? Math.round((runner.wins / runner.runs) * 100) : 0
   const runs = runner.form.match(/(\d+)([a-z])/g) ?? []
   return (
-    <div className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-      <section aria-label={tx('det.identity')}>
-        <dl>
-          <Field label={t('race.age')} value={tx('run.years', { n: runner.age })} />
-          <Field label={tx('run.weight')} value={tx('run.kg', { n: runner.weight })} />
-          {runner.draw !== undefined && <Field label={tx('run.draw')} value={runner.draw} />}
-          <Field label={tx('run.jockey')} value={runner.jockey} />
-          <Field label={tx('run.trainer')} value={runner.trainer} />
-          {runner.sex && <Field label={tx('det.sex')} value={tx(`sex.${runner.sex}` as 'sex.male')} />}
-          {runner.blinkers && <Field label={tx('det.blinkers')} value={tx(`blk.${runner.blinkers}` as 'blk.yes')} />}
-          <Field label={tx('det.owner')} />
-        </dl>
-      </section>
-      <section aria-label={tx('det.recordTitle')}>
-        <dl>
-          <Field label={tx('run.record')} value={tx('run.wins', { w: runner.wins, r: runner.runs })} />
-          <Field label={tx('det.winRate')} value={`${rate}%`} />
-          <Field label={tx('det.earnings')} />
-        </dl>
-      </section>
-      <section aria-label={tx('det.formTitle')} className="sm:col-span-2">
-        <h4 className="mb-1 text-sm font-semibold">{tx('perf.history')}</h4>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
+    <div className="flex flex-col gap-3 text-sm">
+      <dl className="flex gap-2">
+        <Stat label={tx('det.starts')} value={runner.runs} />
+        <Stat label={tx('det.winsLabel')} value={runner.wins} />
+        <Stat label={tx('det.winRate')} value={`${rate}%`} />
+        {runner.earnings !== undefined && <Stat label={tx('det.earnings')} value={runner.earnings.toLocaleString()} />}
+      </dl>
+      <ul className="flex flex-wrap gap-1.5" aria-label={tx('det.identity')}>
+        <Chip>{t('race.age')}: {tx('run.years', { n: runner.age })}</Chip>
+        {runner.sex && <Chip>{tx(`sex.${runner.sex}` as 'sex.male')}</Chip>}
+        <Chip>{tx('run.kg', { n: runner.weight })}</Chip>
+        {runner.draw !== undefined && <Chip>{tx('run.draw')} {runner.draw}</Chip>}
+        {runner.blinkers && runner.blinkers !== 'none' && <Chip>{tx('det.blinkers')}: {tx(`blk.${runner.blinkers}` as 'blk.yes')}</Chip>}
+      </ul>
+      <p className="text-muted-foreground">
+        <span className="font-semibold text-foreground">{tx('run.jockey')}</span> {runner.jockey}
+        <span aria-hidden> · </span>
+        <span className="font-semibold text-foreground">{tx('run.trainer')}</span> {runner.trainer}
+        {runner.owner && (
+          <>
+            <span aria-hidden> · </span>
+            <span className="font-semibold text-foreground">{tx('det.owner')}</span> {runner.owner}
+          </>
+        )}
+      </p>
+      <section aria-label={tx('det.formTitle')}>
+        <h4 className="mb-1.5 font-semibold">{tx('perf.history')}</h4>
+        <ul className="flex flex-wrap gap-1.5">
           {runs.map((r, i) => (
-            <li key={i}>
+            <li key={i} className={cn('rounded px-2 py-1 text-xs tabular-nums', r.startsWith('1') ? 'bg-accent font-semibold text-accent-foreground' : 'bg-muted text-muted-foreground')}>
               {tx('det.pos', { p: r.slice(0, -1) })} · {r.endsWith('a') ? tx('det.trot') : tx('det.flat')}
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-muted-foreground">{tx('perf.historyNote')}</p>
       </section>
     </div>
   )

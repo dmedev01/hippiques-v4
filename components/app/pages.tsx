@@ -2,18 +2,77 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ExternalLink } from 'lucide-react'
-import { GAMES } from '@/lib/games'
+import { ChevronDown, ChevronRight, ExternalLink } from 'lucide-react'
+import { GAMES, type GameId } from '@/lib/games'
+import { hasDeadHeat } from '@/lib/arrival'
 import { POOLS, PROMOS, RACES } from '@/lib/mock'
 import { shortDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useHref, useStore } from './store'
-import { Arrival, Rapports } from './race-view'
+import { Rapports } from './race-view'
+import { ArrivalSummary, DeadHeatBadge } from './arrival-summary'
+import { ArrivalPanel } from './race-tabs'
+import { Collapse } from './disclosure'
 import { PageHeading, RaceNumber, StateBlock, useGame } from './ui'
+
+function ResultItem({ race, defaultOpen }: { race: (typeof RACES)[number]; defaultOpen: boolean }) {
+  const { tx } = useStore()
+  const href = useHref()
+  const [open, setOpen] = useState(defaultOpen)
+  const [seen, setSeen] = useState(defaultOpen)
+  const [game, setGame] = useState<GameId | null>(null)
+  const id = `res-${race.id}`
+  const nr = race.runners.filter((x) => x.nonRunner).length
+  return (
+    <li className="rounded-2xl border border-border bg-card">
+      <h2>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => {
+            setOpen((o) => !o)
+            setSeen(true)
+          }}
+          className="flex min-h-14 w-full flex-col gap-2 p-3 text-start"
+        >
+          <span className="flex w-full items-center gap-2.5">
+            <RaceNumber race={race} />
+            <span className="min-w-0 flex-1 truncate font-bold">{race.name}</span>
+            <span className="text-sm text-muted-foreground tabular-nums">{race.time}</span>
+            <ChevronDown className={cn('size-5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none', open && 'rotate-180')} aria-hidden />
+          </span>
+          {race.arrival ? (
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <ArrivalSummary race={race} />
+              {hasDeadHeat(race) && <DeadHeatBadge />}
+            </span>
+          ) : (
+            <span className="text-sm font-semibold text-muted-foreground">{tx('arr.pending')}</span>
+          )}
+          {nr > 0 && <span className="sr-only">{tx('res.nrShort')}: {nr}</span>}
+        </button>
+      </h2>
+      <Collapse open={open} id={id}>
+        <div className="flex flex-col gap-5 border-t border-border p-3">
+          {seen && (
+            <>
+              <ArrivalPanel race={race} status={race.status} embedded />
+              {race.rapports && <Rapports race={race} picked={game} onPick={setGame} />}
+              <Link href={href(`/course/${race.id}`)} className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-primary hover:underline">
+                {tx('res.openRace')}
+                <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
+              </Link>
+            </>
+          )}
+        </div>
+      </Collapse>
+    </li>
+  )
+}
 
 export function ResultsPage() {
   const { t } = useStore()
-  const href = useHref()
   const done = RACES.filter((r) => r.status === 'finished')
   return (
     <>
@@ -21,19 +80,9 @@ export function ResultsPage() {
       {done.length === 0 ? (
         <StateBlock kind="empty" title={t('res.empty')} text={t('state.emptyTitle')} />
       ) : (
-        <ul className="flex flex-col gap-4">
-          {done.map((r) => (
-            <li key={r.id} className="rounded-2xl border border-border bg-card p-4">
-              <Link href={href(`/course/${r.id}`)} className="mb-3 flex min-h-11 items-center gap-3">
-                <RaceNumber race={r} />
-                <span className="font-bold">{r.name}</span>
-                <span className="text-sm text-muted-foreground">{r.time}</span>
-              </Link>
-              <div className="flex flex-col gap-4">
-                <Arrival race={r} />
-                <Rapports race={r} />
-              </div>
-            </li>
+        <ul className="flex flex-col gap-3">
+          {done.map((r, i) => (
+            <ResultItem key={r.id} race={r} defaultOpen={i === 0} />
           ))}
         </ul>
       )}

@@ -4,9 +4,13 @@ import { cn } from '@/lib/utils'
 import type { Race, Runner } from '@/lib/mock'
 import { useStore } from './store'
 import { Silk, StateBlock } from './ui'
-import { Heart } from 'lucide-react'
+import { ExternalLink, Heart } from 'lucide-react'
+import { Disclosure } from './disclosure'
+import type { TipSource } from '@/lib/mock'
 import { formatRaceTime } from '@/lib/format'
 import { Fragment, useEffect, useState } from 'react'
+import { arrivalEntries } from '@/lib/arrival'
+import { DeadHeatBadge } from './arrival-summary'
 import { FormChips, RunnerDetails, RunnerInfoToggle } from './runner-sheet'
 
 function Num({ n, nr, compact }: { n: number; nr?: boolean; compact?: boolean }) {
@@ -115,6 +119,25 @@ export function RunnerList({ race, detailed, focus, onOpenPerf }: { race: Race; 
   )
 }
 
+function SourceLine({ source }: { source: TipSource }) {
+  const { tx } = useStore()
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold">{tx(`tips.kind.${source.kind}` as 'tips.kind.operator')}</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {source.logo && <img src={source.logo} alt="" height={16} className="h-4 w-auto" />}
+      <span className="font-semibold">{source.name}</span>
+      {source.updatedAt && <span className="text-muted-foreground">· {tx('ana.updated', { time: source.updatedAt })}</span>}
+      {source.url && (
+        <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+          {tx('tips.original')}
+          <ExternalLink className="size-3.5" aria-hidden />
+        </a>
+      )}
+    </p>
+  )
+}
+
 export function TipsPanel({ race }: { race: Race }) {
   const { t, tx } = useStore()
   const name = (n: number) => race.runners.find((r) => r.n === n)
@@ -141,6 +164,7 @@ export function TipsPanel({ race }: { race: Race }) {
         <h2 className="text-lg font-bold">{tx('tips.title')}</h2>
         {race.tip.updatedAt && <p className="text-sm text-muted-foreground">{tx('ana.updated', { time: race.tip.updatedAt })}</p>}
       </div>
+      {race.tip.source && <SourceLine source={race.tip.source} />}
       <p className="max-w-prose text-muted-foreground">{race.tip.note}</p>
       <p className="text-sm font-semibold">
         {t('pred.confidence')}: {t(`pred.${race.tip.confidence}` as 'pred.low')}
@@ -149,6 +173,24 @@ export function TipsPanel({ race }: { race: Race }) {
         {group(tx('tips.base'), race.tip.base)}
         {group(tx('tips.outsiders'), race.tip.outsiders)}
       </div>
+      {race.tip.others && race.tip.others.length > 0 && (
+        <Disclosure title={`${tx('tips.others')} (${race.tip.others.length})`}>
+          <div className="flex flex-col gap-4 text-foreground">
+            {race.tip.others.map((o, i) => (
+              <div key={i} className="flex flex-col gap-2">
+                <SourceLine source={o} />
+                {o.note && <p className="text-muted-foreground">{o.note}</p>}
+                <p>
+                  <span className="font-semibold">{tx('tips.base')}:</span> {o.base.join(' · ')}
+                </p>
+                <p>
+                  <span className="font-semibold">{tx('tips.outsiders')}:</span> {o.outsiders.join(' · ')}
+                </p>
+              </div>
+            ))}
+          </div>
+        </Disclosure>
+      )}
       {race.tip.ratings && race.tip.ratings.length > 0 && (
         <section aria-labelledby={`ratings-${race.id}`}>
           <h3 id={`ratings-${race.id}`} className="mb-2 font-bold">{tx('tips.ratings')}</h3>
@@ -179,64 +221,101 @@ export function TipsPanel({ race }: { race: Race }) {
   )
 }
 
-export function ArrivalPanel({ race, status }: { race: Race; status: string }) {
+export function NonRunners({ race }: { race: Race }) {
+  const { tx } = useStore()
+  const nr = race.runners.filter((x) => x.nonRunner)
+  if (nr.length === 0) return null
+  return (
+    <section aria-label={tx('arr.nonRunners')} className="flex flex-col gap-1.5">
+      <h3 className="text-sm font-bold">{tx('arr.nonRunners')}</h3>
+      <ul className="flex flex-wrap gap-1.5">
+        {nr.map((x) => (
+          <li key={x.n} className="flex items-center gap-1.5 rounded-lg bg-muted px-2 py-1 text-sm">
+            <Num n={x.n} nr compact />
+            <span className="text-muted-foreground">{x.name}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export function ArrivalPanel({ race, status, embedded }: { race: Race; status: string; embedded?: boolean }) {
   const { t, tx, locale } = useStore()
   const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 })
   const gapLabel = (g: number) => (g <= 0.1 ? tx('arr.head') : g <= 0.25 ? tx('arr.neck') : `+ ${nf.format(g)} ${tx('arr.len')}`)
   if (status === 'cancelled') return <StateBlock kind="suspended" title={t('status.cancelled')} text={tx('arr.noneCancelled')} />
-  if (!race.arrival) return <StateBlock kind="empty" title={t('race.arrival')} text={tx('arr.none')} />
+  if (!race.arrival) {
+    if (race.resultPending || status === 'finished')
+      return (
+        <div className="flex flex-col gap-4">
+          <StateBlock kind="empty" title={tx('arr.pending')} text={tx('arr.pendingText')} />
+          <NonRunners race={race} />
+        </div>
+      )
+    return <StateBlock kind="empty" title={t('race.arrival')} text={tx('arr.none')} />
+  }
   const disq = race.disqualified ?? []
-  const nonRunners = race.runners.filter((x) => x.nonRunner)
+  const entries = arrivalEntries(race)
+  const groups = [...new Set(entries.filter((e) => e.tied).map((e) => e.rank))]
   return (
     <div className="flex flex-col gap-4">
-    <h2 className="text-lg font-bold">{tx('arr.final')}</h2>
-    <ol className="flex flex-col gap-2" aria-label={t('race.arrival')}>
-      {race.arrival.map((n, i) => {
-        const r = race.runners.find((x) => x.n === n)!
-        const res = race.result?.[i]
-        return (
-          <li key={n} className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-3">
-            <span className="w-5 text-center text-lg font-extrabold text-gold">{i + 1}</span>
-            <Num n={n} />
-            <Silk runner={r} size={42} />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-bold">{r.name}</span>
-              {disq.includes(n) && <span className="mt-0.5 inline-block rounded bg-destructive/10 px-1.5 text-xs font-semibold text-destructive">{tx('arr.disq')}</span>}
-              <span className="block truncate text-sm text-muted-foreground">{r.jockey}</span>
-              {r.draw !== undefined && <span className="block text-xs text-muted-foreground">{tx('arr.draw', { n: r.draw })}</span>}
-            </span>
-            {res && (
-              <span className="shrink-0 text-end">
-                <span className="block font-bold tabular-nums">
-                  <span className="sr-only">{tx('arr.time')}: </span>
-                  {formatRaceTime(res.time)}
-                </span>
-                {i > 0 && (
-                  <span className="block text-xs text-muted-foreground tabular-nums">
-                    <span className="sr-only">{tx('arr.gap')}: </span>
-                    {gapLabel(res.gap)}
-                  </span>
-                )}
+      {!embedded && <h2 className="text-lg font-bold">{tx('arr.final')}</h2>}
+      <ol className="flex flex-col gap-2" aria-label={t('race.arrival')}>
+        {entries.map((e) => {
+          const r = race.runners.find((x) => x.n === e.n)!
+          const res = race.result?.[e.idx]
+          const levelWithPrev = e.tied && entries[e.idx - 1]?.rank === e.rank
+          return (
+            <li key={e.n} className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-3">
+              <span className="w-6 text-center text-lg font-extrabold tabular-nums text-gold">
+                <span className="sr-only">{tx('arr.pos', { n: e.rank })}</span>
+                <span aria-hidden>{e.rank}{e.tied && '='}</span>
               </span>
-            )}
-          </li>
-        )
-      })}
-    </ol>
-    {nonRunners.length > 0 && (
-      <p className="text-sm text-muted-foreground">
-        <span className="font-semibold text-foreground">{tx('arr.nonRunners')}:</span> {nonRunners.map((x) => `${x.n} ${x.name}`).join(' · ')}
-      </p>
-    )}
-    {race.analysis && (
-      <section aria-labelledby={`ana-${race.id}`} className="rounded-xl bg-muted p-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h3 id={`ana-${race.id}`} className="font-bold">{tx('ana.title')}</h3>
-          <p className="text-sm text-muted-foreground">{tx('ana.updated', { time: race.analysis.updatedAt })}</p>
-        </div>
-        <p className="mt-2 max-w-prose text-pretty">{race.analysis.text}</p>
-      </section>
-    )}
+              <Num n={e.n} />
+              <Silk runner={r} size={42} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-bold">{r.name}</span>
+                <span className="mt-0.5 flex flex-wrap gap-1 empty:hidden">
+                  {e.tied && <DeadHeatBadge />}
+                  {disq.includes(e.n) && <span className="rounded bg-destructive/10 px-1.5 text-xs font-semibold text-destructive">{tx('arr.disq')}</span>}
+                </span>
+                <span className="block truncate text-sm text-muted-foreground">{r.jockey}</span>
+                {r.draw !== undefined && <span className="block text-xs text-muted-foreground">{tx('arr.draw', { n: r.draw })}</span>}
+              </span>
+              {res && (
+                <span className="shrink-0 text-end">
+                  <span className="block font-bold tabular-nums">
+                    <span className="sr-only">{tx('arr.time')}: </span>
+                    {formatRaceTime(res.time)}
+                  </span>
+                  {e.idx > 0 && (
+                    <span className="block text-xs tabular-nums text-muted-foreground">
+                      <span className="sr-only">{tx('arr.gap')}: </span>
+                      {levelWithPrev ? tx('arr.deadHeat') : gapLabel(res.gap)}
+                    </span>
+                  )}
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      {groups.map((g) => (
+        <p key={g} className="text-sm text-muted-foreground">
+          {tx('arr.deadHeatNote', { list: entries.filter((e) => e.rank === g).map((e) => e.n).join(' · '), pos: g })}
+        </p>
+      ))}
+      <NonRunners race={race} />
+      {race.analysis && (
+        <section aria-labelledby={`ana-${race.id}`} className="rounded-xl bg-muted p-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <h3 id={`ana-${race.id}`} className="font-bold">{tx('ana.title')}</h3>
+            <p className="text-sm text-muted-foreground">{tx('ana.updated', { time: race.analysis.updatedAt })}</p>
+          </div>
+          <p className="mt-2 max-w-prose text-pretty">{race.analysis.text}</p>
+        </section>
+      )}
     </div>
   )
 }
