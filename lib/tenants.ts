@@ -46,8 +46,8 @@ export const TENANTS: Record<TenantId, Tenant> = {
     games: FULL,
     gameFamily: 'standard',
     features: { predictions: true, pools: true, promos: true },
-    brandHue: 160,
-    logo: null,
+    brandHue: 8,
+    logo: { src: '/logos/flexbet.png', w: 2362, h: 591, lightChip: true },
     assumed: [],
   },
   pmuc: {

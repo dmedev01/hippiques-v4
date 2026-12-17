@@ -42,7 +42,7 @@ export function Brand() {
         height={tenant.logo.h}
         alt={tenant.name}
         priority
-        className={cn('h-11 w-auto max-w-40 object-contain', tenant.logo.onDark && 'rounded-md')}
+        className={cn('h-11 w-auto max-w-40 object-contain', (tenant.logo.onDark || tenant.logo.lightChip) && 'rounded-md', tenant.logo.lightChip && 'dark:bg-white dark:p-1')}
       />
     )
   return (
@@ -407,9 +407,13 @@ function Footer() {
         <div className="flex flex-col gap-1 text-xs text-muted-foreground">
           <p>{tx('ft.operator', { name: tenant.name, j: tenant.jurisdiction })}</p>
           <p>{tx('ft.copy', { name: tenant.name, age: tenant.minAge })}</p>
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="mt-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold text-foreground hover:bg-muted">
-            <ArrowUp className="size-4" aria-hidden />
-            {tx('race.top')}
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label={tx('race.top')}
+            className="fixed end-4 bottom-20 z-40 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:end-6 md:bottom-6"
+          >
+            <ArrowUp className="size-5" aria-hidden />
           </button>
         </div>
       </div>
